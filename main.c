@@ -6,46 +6,63 @@
 #include "input.h"
 #include "player.h"
 #include "screen.h"
+#include "map.h"
+#include "colors.h"
 
+// COLORS
 
-void main()
+int main(void)
 {
     system("cls");
 
+    // Init map
+    Map m;
+    Map_Generate(&m);
+
+    // Init Player
     Player p;
-    Player_Init(&p, 1, 1);
-    Screen_Render(&p);
+    Player_Init(&p, 0, 0);
+
+    // initial render
+    Screen_Render(&p, &m);
 
     // Game Loop
     while (1)
     {
         char input = Input_Handle();
 
-        switch(input)
-        {
-            case 'w': // UP
-                Player_Move(&p, 0, -1);
-                break;
-            case 's': // DOWN
-                Player_Move(&p, 0, 1);
-                break;
-            case 'a': // LEFT
-                Player_Move(&p, -1, 0);
-                break;
-            case 'd': // RIGHT
-                Player_Move(&p, 1, 0);
-                break;
-            case 'q': // QUIT
-                printf("User requested exit.");
-                exit(0);
-            case 'r': // REFRESH
-                system("cls");
-                break;
-            default:
-                // printf("input: %c not recognized\n", input);
+        if (input != 0)
+        {    
+            switch(input)
+            {
+                case 'w': // UP
+                    Player_Move(&p, 0, -1);
+                    break;
+                case 's': // DOWN
+                    Player_Move(&p, 0, 1);
+                    break;
+                case 'a': // LEFT
+                    Player_Move(&p, -1, 0);
+                    break;
+                case 'd': // RIGHT
+                    Player_Move(&p, 1, 0);
+                    break;
+                case 'q': // QUIT
+                    Screen_Set_Msg("User Requested Exit, Goodbye!");
+                    Screen_Render(&p, &m);
+                    printf(CURSOR_ENABLE);
+                    return 0;
+                case 'r': // REFRESH
+                    system("cls");
+                    Screen_Set_Msg("Screen Refreshed, Hopefully it looks better.");
+                    break;
+                default:
+                    Screen_Set_Msg("Command not recognized");
+                    break;
+            }
+
+            Screen_Render(&p, &m);
         }
 
-        if (input != 0)
-            Screen_Render(&p);
     }
 }

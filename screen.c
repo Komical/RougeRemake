@@ -1,55 +1,59 @@
 #include <stdio.h>
 #include <conio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "screen.h"
 #include "player.h"
+#include "map.h"
 
-#define HEIGHT  24
-#define WIDTH   80
+// var
+static char currentMsg[100] = "";
 
-// Color 
-#define HYEL        "\e[0;93m"
-#define COLOR_RESET "\e[0m"
-
-// Util
-#define CURSOR_ENABLE  "\e[?25h"
-#define CURSOR_DISABLE "\e[?25l"
-#define CURSOR_HOME    "\033[H"
-
-void Screen_Render(Player *p)
+void Screen_Render(Player *p, Map *m)
 {
     int col, line;
     int x, y;
-    char map[HEIGHT][WIDTH];
+
+    char msg[100];
 
     printf(CURSOR_DISABLE);
     printf(CURSOR_HOME);
 
     // MSG 
-    printf("MSG: TESTING MESSAGE, TESTING MESSAGE, TESTING MESSAGE, TESTING MESSAGE\n");
-    printf("\n");
+    printf("MSG: %s", currentMsg);
+    printf(CURSOR_CLEAR_LINE);
+    printf("\n\n");
 
+    
     // GAME SCREEN
-    for(x = 0; x < WIDTH+2; x++) printf("-"); printf("\n"); // TOP BORDER
-    for (y = 0; y < HEIGHT; y++)
+    for(x = 0; x < m->width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
+    for (y = 0; y < m->height; y++)
     {
-        printf("|"); // L BORDER
-        for(x = 0; x < WIDTH; x++)
+        printf(BG_WHITE"|"C_RESET); // L BORDER
+        printf(BG_WHITE"|"C_RESET); // L BORDER
+        for(x = 0; x < m->width; x++)
         {
             // PLAYER
             if(x == p->x && y == p->y)
-                printf(HYEL"@"COLOR_RESET);
+                printf(C_BYELLOW"@"C_RESET);
                 //printf("@");
             else
-                printf(".");
+                printf("%c", m->mapData[y][x]);
         }
-        printf("|"); // R BORDER
+        printf(BG_WHITE"|"C_RESET); // R BORDER
+        printf(BG_WHITE"|"C_RESET); // R BORDER
         printf("\n");
     }
-    for(x = 0; x < WIDTH+2; x++) printf("-"); printf("\n"); // BOTTOM BORDER
+    for(x = 0; x < m->width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // BOTTOM BORDER
 
     // UI
     printf("\n");
-    printf("       HEALTH: [100]    STRENGTH: [1]    COIN: [-100]    EXP: [100]\n");
+    printf("             HEALTH: [100]    STRENGTH: [1]    COIN: [-100]    EXP: [100]\n");
+}
+
+void Screen_Set_Msg(char *msg)
+{
+    strncpy(currentMsg, msg, sizeof(currentMsg)-1);
+    currentMsg[sizeof(currentMsg) - 1]= '\0';
 }
