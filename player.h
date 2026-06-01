@@ -5,6 +5,8 @@ typedef struct
 {
     int x;
     int y;
+    int prev_x;
+    int prev_y;
 } Player;
 
 void Player_Init(Player *p, int x, int y);

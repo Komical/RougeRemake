@@ -3,25 +3,6 @@
 
 #include "map.h"
 
-// Map
-#define MAP_HEIGHT  24
-#define MAP_WIDTH   80
-
-// Rooms 
-#define ROOM_HEIGHT 8
-#define ROOM_WIDTH 16
-
-// Elements
-#define WALL    '#'
-#define FLOOR   '`'
-#define DOOR    '+'
-#define COIN    '*'
-#define ENEMY   'E'
-
-// Map states
-#define IN 1
-#define OUT 0
-
 void Map_Generate(Map *m)
 {
     m->height = MAP_HEIGHT;
@@ -50,6 +31,16 @@ void Map_Generate(Map *m)
         for (int rx = 0; rx < rooms_width; rx++)
         {
             rooms[ry][rx] = 0;
+        }
+    }
+
+    // init vistited rooms
+        // init rooms 
+    for (int ry = 0; ry < rooms_height; ry++)
+    {
+        for (int rx = 0; rx < rooms_width; rx++)
+        {
+            m->visited[ry][rx] = 0;
         }
     }
 
@@ -121,7 +112,50 @@ void Map_Generate(Map *m)
     }
 
     // add doors
+    for (int ry = 0; ry < rooms_height; ry++)
+    {
+        for (int rx = 0; rx < rooms_width; rx++)
+        {
+            if (!rooms[ry][rx])
+                continue;
 
+            // RIGHT
+            if (rx < rooms_width - 1 && rooms[ry][rx + 1])
+            {
+                int door_x = rx * ROOM_WIDTH + ROOM_WIDTH - 1;
+                int door_y = ry * ROOM_HEIGHT + ROOM_HEIGHT / 2;
+
+                m->mapData[door_y][door_x] = DOOR;
+            }
+
+            // LEFT
+            if (rx > 0 && rooms[ry][rx - 1])
+            {
+                int door_x = rx * ROOM_WIDTH;
+                int door_y = ry * ROOM_HEIGHT + ROOM_HEIGHT / 2;
+
+                m->mapData[door_y][door_x] = DOOR;
+            }
+
+            // DOWN
+            if (ry < rooms_height - 1 && rooms[ry + 1][rx])
+            {
+                int door_x = rx * ROOM_WIDTH + ROOM_WIDTH / 2;
+                int door_y = ry * ROOM_HEIGHT + ROOM_HEIGHT - 1;
+
+                m->mapData[door_y][door_x] = DOOR;
+            }
+
+            // UP
+            if (ry > 0 && rooms[ry - 1][rx])
+            {
+                int door_x = rx * ROOM_WIDTH + ROOM_WIDTH / 2;
+                int door_y = ry * ROOM_HEIGHT;
+
+                m->mapData[door_y][door_x] = DOOR;
+            }
+        }
+    }
 }
 
 void CarveRoom(Map *m, int rx, int ry)
@@ -129,9 +163,9 @@ void CarveRoom(Map *m, int rx, int ry)
     int startX = rx * ROOM_WIDTH;
     int startY = ry * ROOM_HEIGHT;
 
-    for (int y = startY + 1; y < startY + ROOM_HEIGHT; y++)
+    for (int y = startY + 1; y < startY + ROOM_HEIGHT - 1; y++)
     {
-        for(int x = startX + 1; x < startX + ROOM_WIDTH; x++)
+        for(int x = startX + 1; x < startX + ROOM_WIDTH - 1; x++)
         {
             m->mapData[y][x] = FLOOR;
         }

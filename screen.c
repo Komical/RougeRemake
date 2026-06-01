@@ -40,20 +40,41 @@ void Screen_Render(Player *p, Map *m)
             // PLAYER
             {
                 printf(C_BYELLOW"@"C_RESET);
-                //printf("@");
+                continue;
             }
-            else if(m->mapData[y][x] == WALL)
-            // WALL
+
+            int rx = x / ROOM_WIDTH;
+            int ry =  y / ROOM_HEIGHT;
+
+            if (!m->visited[ry][rx])
             {
-                printf(BG_BBLACK"%c"C_RESET, m->mapData[y][x]);
+                printf(" ");
+                continue;
             }
-            else if(m->mapData[y][x] == FLOOR)
-            // FLOOR
+
+            switch (m->mapData[y][x])
             {
-                printf("%c", m->mapData[y][x]);
+                case WALL:
+                {
+                    printf(BG_BBLACK"%c"C_RESET, m->mapData[y][x]);
+                    break;
+                }
+                case FLOOR:
+                {
+                    printf("%c", m->mapData[y][x]);
+                    break;
+                }
+                case DOOR:
+                {
+                   printf(C_YELLOW"%c"C_RESET, m->mapData[y][x]);
+                   break; 
+                }
+                default:
+                {
+                    printf("%c", m->mapData[y][x]);
+                    break;
+                }
             }
-            else
-                printf("%c", m->mapData[y][x]);
         }
         printf(BG_WHITE"||"C_RESET); // R BORDER
         printf("\n");

@@ -1,3 +1,4 @@
+// Standard Libs
 #include <stdio.h>
 #include <stdlib.h> // exit
 #include <conio.h>  // polling
@@ -10,7 +11,15 @@
 #include "map.h"
 #include "colors.h"
 
-// COLORS
+
+void Mark_Visited(Player *p, Map *m)
+{
+    if (m->visited[p->y / ROOM_HEIGHT][p->x / ROOM_WIDTH] == 0)
+    {
+        Screen_Set_Msg("You Venture one room deeper into the dungeon. . .");
+        m->visited[p->y / ROOM_HEIGHT][p->x / ROOM_WIDTH] = 1;
+    }
+}
 
 int main(void)
 {
@@ -26,8 +35,12 @@ int main(void)
     Player p;
     Player_Init(&p, 1, 1);
 
+    //show current room
+    m.visited[p.y / ROOM_HEIGHT][p.x / ROOM_WIDTH] = 1;
+
     // initial render
     Screen_Render(&p, &m);
+
 
     // Game Loop
     while (1)
@@ -64,6 +77,7 @@ int main(void)
                     break;
             }
 
+            Mark_Visited(&p, &m);
             Screen_Render(&p, &m);
         }
     }
