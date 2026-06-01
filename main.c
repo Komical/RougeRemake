@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h> // exit
 #include <conio.h>  // polling
+#include <time.h>
 
 // MY LIBS
 #include "input.h"
@@ -15,13 +16,15 @@ int main(void)
 {
     system("cls");
 
+    srand(time(NULL));
+
     // Init map
     Map m;
     Map_Generate(&m);
 
     // Init Player
     Player p;
-    Player_Init(&p, 0, 0);
+    Player_Init(&p, 1, 1);
 
     // initial render
     Screen_Render(&p, &m);
@@ -63,6 +66,5 @@ int main(void)
 
             Screen_Render(&p, &m);
         }
-
     }
 }

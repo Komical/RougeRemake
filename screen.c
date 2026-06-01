@@ -18,6 +18,8 @@ void Screen_Render(Player *p, Map *m)
     char msg[100];
 
     printf(CURSOR_DISABLE);
+
+    // resets cursor, disable for debug mode.
     printf(CURSOR_HOME);
 
     // MSG 
@@ -30,19 +32,30 @@ void Screen_Render(Player *p, Map *m)
     for(x = 0; x < m->width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
     for (y = 0; y < m->height; y++)
     {
-        printf(BG_WHITE"|"C_RESET); // L BORDER
-        printf(BG_WHITE"|"C_RESET); // L BORDER
+        printf(BG_WHITE"||"C_RESET); // L BORDER
         for(x = 0; x < m->width; x++)
         {
-            // PLAYER
+            
             if(x == p->x && y == p->y)
+            // PLAYER
+            {
                 printf(C_BYELLOW"@"C_RESET);
                 //printf("@");
+            }
+            else if(m->mapData[y][x] == WALL)
+            // WALL
+            {
+                printf(BG_BBLACK"%c"C_RESET, m->mapData[y][x]);
+            }
+            else if(m->mapData[y][x] == FLOOR)
+            // FLOOR
+            {
+                printf("%c", m->mapData[y][x]);
+            }
             else
                 printf("%c", m->mapData[y][x]);
         }
-        printf(BG_WHITE"|"C_RESET); // R BORDER
-        printf(BG_WHITE"|"C_RESET); // R BORDER
+        printf(BG_WHITE"||"C_RESET); // R BORDER
         printf("\n");
     }
     for(x = 0; x < m->width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // BOTTOM BORDER

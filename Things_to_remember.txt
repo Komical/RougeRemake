@@ -9,10 +9,12 @@ run:
 
 What needs to be done:
     entity system
-    map generation
-    player movement
     player stats (health, strength, in/out combat, )
     enemy movement
     encounters
-    screen update
+    x map generation
+        door generations
+        no orphan rooms
+    x player movement
+    x screen update
     x top left message system
