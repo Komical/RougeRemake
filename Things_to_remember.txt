@@ -2,7 +2,7 @@ Creating a library:
     https://www.geeksforgeeks.org/c/how-do-i-create-a-library-in-c/
 
 compile:
-    gcc main.c input.c player.c screen.c map.c -o main.exe
+    gcc main.c input.c player.c screen.c map.c collision.c -o main.exe
 
 run:
     .\main.exe

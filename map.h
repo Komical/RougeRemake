@@ -15,6 +15,7 @@
 #define DOOR    '/'
 #define COIN    '*'
 #define ENEMY   'E'
+#define STAIR   '^'
 
 typedef struct 
 {

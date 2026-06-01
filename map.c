@@ -35,7 +35,7 @@ void Map_Generate(Map *m)
     }
 
     // init vistited rooms
-        // init rooms 
+    // init rooms 
     for (int ry = 0; ry < rooms_height; ry++)
     {
         for (int rx = 0; rx < rooms_width; rx++)

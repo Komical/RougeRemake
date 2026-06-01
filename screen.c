@@ -6,12 +6,19 @@
 #include "screen.h"
 #include "player.h"
 #include "map.h"
+#include "game.h"
 
 // var
 static char currentMsg[100] = "";
 
-void Screen_Render(Player *p, Map *m)
+void Screen_Render_Map(Game *g)
 {
+
+    if(g->redraw == false)
+    {
+        return;
+    }
+
     int col, line;
     int x, y;
 
@@ -29,14 +36,14 @@ void Screen_Render(Player *p, Map *m)
 
     
     // GAME SCREEN
-    for(x = 0; x < m->width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
-    for (y = 0; y < m->height; y++)
+    for(x = 0; x < g->map.width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
+    for (y = 0; y < g->map.height; y++)
     {
         printf(BG_WHITE"||"C_RESET); // L BORDER
-        for(x = 0; x < m->width; x++)
+        for(x = 0; x < g->map.width; x++)
         {
             
-            if(x == p->x && y == p->y)
+            if(x == g->player.x && y == g->player.y)
             // PLAYER
             {
                 printf(C_BYELLOW"@"C_RESET);
@@ -46,32 +53,32 @@ void Screen_Render(Player *p, Map *m)
             int rx = x / ROOM_WIDTH;
             int ry =  y / ROOM_HEIGHT;
 
-            if (!m->visited[ry][rx])
+            if (!g->map.visited[ry][rx])
             {
                 printf(" ");
                 continue;
             }
 
-            switch (m->mapData[y][x])
+            switch (g->map.mapData[y][x])
             {
                 case WALL:
                 {
-                    printf(BG_BBLACK"%c"C_RESET, m->mapData[y][x]);
+                    printf(BG_BBLACK"%c"C_RESET, g->map.mapData[y][x]);
                     break;
                 }
                 case FLOOR:
                 {
-                    printf("%c", m->mapData[y][x]);
+                    printf("%c", g->map.mapData[y][x]);
                     break;
                 }
                 case DOOR:
                 {
-                   printf(C_YELLOW"%c"C_RESET, m->mapData[y][x]);
+                   printf(C_YELLOW"%c"C_RESET, g->map.mapData[y][x]);
                    break; 
                 }
                 default:
                 {
-                    printf("%c", m->mapData[y][x]);
+                    printf("%c", g->map.mapData[y][x]);
                     break;
                 }
             }
@@ -79,7 +86,7 @@ void Screen_Render(Player *p, Map *m)
         printf(BG_WHITE"||"C_RESET); // R BORDER
         printf("\n");
     }
-    for(x = 0; x < m->width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // BOTTOM BORDER
+    for(x = 0; x < g->map.width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // BOTTOM BORDER
 
     // UI
     printf("\n");
