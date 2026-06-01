@@ -9,6 +9,7 @@
 #include "player.h"
 #include "screen.h"
 #include "map.h"
+#include "collision.h"
 #include "colors.h"
 
 
@@ -77,6 +78,7 @@ int main(void)
                     break;
             }
 
+            Col_Check_Player(&p, &m);
             Mark_Visited(&p, &m);
             Screen_Render(&p, &m);
         }

@@ -13,8 +13,9 @@ What needs to be done:
     enemy movement
     encounters
     x map generation
-        door generations
+        x door generations
         no orphan rooms
+        x fog of war
     x player movement
     x screen update
     x top left message system

@@ -15,3 +15,9 @@ void Player_Move(Player *p, int dx, int dy)
     p->x += dx;
     p->y += dy;
 }
+
+void Player_Invalid_Move(Player *p)
+{
+    p->x = p->prev_x;
+    p->y = p->prev_y;
+}
