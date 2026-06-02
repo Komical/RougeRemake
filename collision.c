@@ -14,5 +14,12 @@ void Col_Check_Player(Game *g)
         case STAIR:
             Game_Increase_Floor(g);
             break;
+        case COIN:
+            Game_Pickup_Coin(g, g->player.x, g->player.y);
+            break;
+        case HEALTH:
+            Game_Pickup_Health(g, g->player.x, g->player.y);
+            break;
+
     }
 }

@@ -14,6 +14,7 @@
 #define FLOOR   '`'
 #define DOOR    '/'
 #define COIN    '*'
+#define HEALTH  '+'
 #define ENEMY   'E'
 #define STAIR   '^'
 

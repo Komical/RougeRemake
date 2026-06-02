@@ -77,6 +77,21 @@ void Screen_Render_Map(Game *g)
                    printf(C_YELLOW"%c"C_RESET, g->map.mapData[y][x]);
                    break; 
                 }
+                case COIN:
+                {
+                   printf(C_BYELLOW"%c"C_RESET, g->map.mapData[y][x]);
+                   break; 
+                }
+                case HEALTH:
+                {
+                    printf(C_GREEN"%c"C_RESET, g->map.mapData[y][x]);
+                    break;
+                }
+                case ENEMY:
+                {
+                    printf(C_BRED"%c"C_RESET, g->map.mapData[y][x]);
+                    break;
+                }
                 default:
                 {
                     printf("%c", g->map.mapData[y][x]);
@@ -91,7 +106,11 @@ void Screen_Render_Map(Game *g)
 
     // UI
     printf("\n");
-    printf("    FLOOR: [%d]    HEALTH: [100]    STRENGTH: [1]    COIN: [-100]    EXP: [100]\n", g->floor);
+    printf("    FLOOR: [%d]",   g->floor            );
+    printf("    HEALTH: [%d]",  g->player.health    );    
+    printf("    STRENGTH: [%d]", g->player.strength );    
+    printf("    GOLD: [%d]",  g->player.gold        );
+    printf("    EXP: [%d]\n",  g->player.xp         );
 }
 
 void Screen_Render_Main_Menu(Game *g)

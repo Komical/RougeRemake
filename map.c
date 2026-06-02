@@ -156,7 +156,52 @@ void Map_Generate(Map *m)
         }
     }
 
-    // Add random Objects in rooms (enemies, coin, something else)
+    // Add random Objects in rooms (enemies, coin, health)
+    for (int ry = 0; ry < rooms_height; ry++)
+    {
+        for (int rx = 0; rx < rooms_width;  rx++)
+        {
+            if((ry == start_y && rx == start_x)
+                || (ry == end_y && rx == end_x))
+                continue;
+
+            // Random Chance for spawning 50%
+            int do_spawn_obj = rand() % 2;
+            if(!rooms[ry][rx] || !do_spawn_obj)
+                continue;
+
+            int random = rand() % 10;
+
+            // Random X
+            int random_offset = -2 + rand() % 5;
+            int obj_x = ((rx*ROOM_WIDTH)  + ROOM_WIDTH / 2) + random_offset;
+
+            // Random Y
+            random_offset = -2 + rand() % 5;
+            int obj_y = ((ry*ROOM_HEIGHT) + ROOM_HEIGHT / 2) + random_offset;
+
+            int spawn_obj = rand() % 3;
+            switch (spawn_obj)
+            {
+                case 0:
+                {
+                    m->mapData[obj_y][obj_x] = COIN;
+                    break;
+                }
+                case 1:
+                {
+                    m->mapData[obj_y][obj_x] = ENEMY;
+                    break;
+                }
+                case 2:
+                {
+                    m->mapData[obj_y][obj_x] = HEALTH;
+                }
+                default:
+                    continue;
+            }
+        }
+    }
 
     // Add Stair in end room
     int stair_x = (end_x*ROOM_WIDTH)  + ROOM_WIDTH / 2;

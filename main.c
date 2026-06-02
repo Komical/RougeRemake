@@ -78,6 +78,11 @@ void State_Main_Menu(Game *g, char input)
     }
 }
 
+void State_Combat(Game *g)
+{
+    return;
+}
+
 void Game_Init(Game *g)
 {
     srand(time(NULL));
@@ -87,7 +92,8 @@ void Game_Init(Game *g)
 
     Map_Generate(&g->map);
 
-    Player_Init(&g->player, 1, 1);
+    Player_Init(&g->player);
+    Player_Place(&g->player, 1, 1);
 
     g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] = 1;
 
@@ -116,6 +122,10 @@ int main(void)
 
             case GS_MAP:
                 State_Map(&g, input);
+                break;
+
+            case GS_COMBAT:
+                State_Combat(&g);
                 break;
         }
 

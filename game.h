@@ -23,5 +23,7 @@ typedef struct
 } Game;
 
 void Game_Increase_Floor(Game *g);
+void Game_Pickup_Coin(Game *g, int x, int y);
+void Game_Pickup_Health(Game *g, int x, int y);
 
 #endif
