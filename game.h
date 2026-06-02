@@ -17,8 +17,11 @@ typedef struct
     Player player;
     Map map;
 
+    int  floor;
     bool redraw;
 
 } Game;
+
+void Game_Increase_Floor(Game *g);
 
 #endif

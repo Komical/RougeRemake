@@ -28,11 +28,6 @@ void Mark_Visited(Player *p, Map *m)
 
 void State_Map(Game *g, char input)
 {  
-    if (input != 0)
-    {
-        g->redraw = true;
-    }
-
     switch(input)
     {
         case 'w': // UP
@@ -61,27 +56,17 @@ void State_Map(Game *g, char input)
             break;
     }
 
-    Col_Check_Player(&g->player, &g->map);
+    Col_Check_Player(g);
     Mark_Visited(&g->player, &g->map);
-    Screen_Render_Map(g);
 }
 
 void State_Main_Menu(Game *g, char input)
 {
-    if (g->redraw)
-    {
-        system("cls");
-        printf("MAIN MENU. SPACEBAR TO START");
-        g->redraw = false;
-    }
-
     switch (input)
     {
         case ' ':
             g->state = GS_MAP;
             g->redraw = true;
-            system("cls");
-            Screen_Render_Map(g);
             break;
 
         case KEY_ESC:
@@ -98,6 +83,7 @@ void Game_Init(Game *g)
     srand(time(NULL));
 
     g->state = GS_MAIN_MENU;
+    g->floor = 1;
 
     Map_Generate(&g->map);
 
@@ -119,6 +105,9 @@ int main(void)
     {
         char input = Input_Handle();
 
+        if (input != 0)
+            g.redraw = true;
+
         switch(g.state)
         {
             case GS_MAIN_MENU:
@@ -128,6 +117,12 @@ int main(void)
             case GS_MAP:
                 State_Map(&g, input);
                 break;
+        }
+
+        if (g.redraw)
+        {
+            Screen_Render(&g);
+            g.redraw = false;
         }
     }
 }

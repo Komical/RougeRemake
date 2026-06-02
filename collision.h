@@ -3,7 +3,8 @@
 
 #include "player.h"
 #include "map.h"
+#include "game.h"
 
-void Col_Check_Player(Player *p, Map *m);
+void Col_Check_Player(Game *g);
 
 #endif

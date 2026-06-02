@@ -54,7 +54,6 @@ void Map_Generate(Map *m)
     }
 
     // make a path from start to end
-    
     int x = start_x;
     int y = start_y;
     while (x != end_x || y != end_y)
@@ -156,6 +155,15 @@ void Map_Generate(Map *m)
             }
         }
     }
+
+    // Add random Objects in rooms (enemies, coin, something else)
+
+    // Add Stair in end room
+    int stair_x = (end_x*ROOM_WIDTH)  + ROOM_WIDTH / 2;
+    int stair_y = (end_y*ROOM_HEIGHT) + ROOM_HEIGHT / 2;
+
+    m->mapData[stair_y][stair_x] = STAIR;
+
 }
 
 void CarveRoom(Map *m, int rx, int ry)

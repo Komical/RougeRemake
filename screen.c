@@ -8,16 +8,14 @@
 #include "map.h"
 #include "game.h"
 
-// var
+// vars
 static char currentMsg[100] = "";
 
 void Screen_Render_Map(Game *g)
 {
 
     if(g->redraw == false)
-    {
         return;
-    }
 
     int col, line;
     int x, y;
@@ -42,7 +40,7 @@ void Screen_Render_Map(Game *g)
         printf(BG_WHITE"||"C_RESET); // L BORDER
         for(x = 0; x < g->map.width; x++)
         {
-            
+            // Print Player
             if(x == g->player.x && y == g->player.y)
             // PLAYER
             {
@@ -50,6 +48,7 @@ void Screen_Render_Map(Game *g)
                 continue;
             }
 
+            // only print visited rooms
             int rx = x / ROOM_WIDTH;
             int ry =  y / ROOM_HEIGHT;
 
@@ -59,6 +58,7 @@ void Screen_Render_Map(Game *g)
                 continue;
             }
 
+            // print map content
             switch (g->map.mapData[y][x])
             {
                 case WALL:
@@ -71,6 +71,7 @@ void Screen_Render_Map(Game *g)
                     printf("%c", g->map.mapData[y][x]);
                     break;
                 }
+                case STAIR:
                 case DOOR:
                 {
                    printf(C_YELLOW"%c"C_RESET, g->map.mapData[y][x]);
@@ -90,11 +91,49 @@ void Screen_Render_Map(Game *g)
 
     // UI
     printf("\n");
-    printf("             HEALTH: [100]    STRENGTH: [1]    COIN: [-100]    EXP: [100]\n");
+    printf("    FLOOR: [%d]    HEALTH: [100]    STRENGTH: [1]    COIN: [-100]    EXP: [100]\n", g->floor);
+}
+
+void Screen_Render_Main_Menu(Game *g)
+{
+    if(g->redraw == false)
+        return;
+
+    system("cls");
+    printf("MAIN MENU. SPACEBAR TO START");
+    g->redraw = false;
+
+    return;
+}
+
+void Screen_Render_Combat(Game *g)
+{
+    if(g->redraw == false)
+        return;
+
+    return;
 }
 
 void Screen_Set_Msg(char *msg)
 {
     strncpy(currentMsg, msg, sizeof(currentMsg)-1);
     currentMsg[sizeof(currentMsg) - 1]= '\0';
+}
+
+void Screen_Render(Game *g)
+{
+    switch (g->state)
+    {
+        case GS_MAIN_MENU:
+            Screen_Render_Main_Menu(g);
+            break;
+
+        case GS_MAP:
+            Screen_Render_Map(g);
+            break;
+        
+        case GS_COMBAT:
+            Screen_Render_Combat(g);
+            break;
+    }
 }
