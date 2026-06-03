@@ -20,10 +20,18 @@
 
 typedef struct 
 {
+    char mapData[MAP_HEIGHT][MAP_WIDTH];
+
     int height;
     int width;
-    char mapData[MAP_HEIGHT][MAP_WIDTH];
-    int visited[ROOM_HEIGHT][ROOM_WIDTH];
+    int rooms[MAP_HEIGHT/ROOM_HEIGHT][MAP_WIDTH/ROOM_WIDTH];
+    int visited[MAP_HEIGHT/ROOM_HEIGHT][MAP_WIDTH/ROOM_WIDTH];
+
+    int start_x;
+    int start_y;
+    int end_x;
+    int end_y;
+    
 } Map;
 
 void Map_Generate(Map *m);

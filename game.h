@@ -3,27 +3,47 @@
 
 #include "player.h"
 #include "map.h"
+#include "enemy.h"
+
+#define MSG_SIZE 256
+#define MAX_FLOOR 11
+
+#define MAX_ENEMIES 16
 
 typedef enum
 {
     GS_MAIN_MENU,
     GS_MAP,
-    GS_COMBAT
+    GS_COMBAT,
+    GS_WIN,
+    GS_LOSE
 } GameState;
 
 typedef struct
 {
     GameState state;
     Player player;
-    Map map;
 
+    Enemy enemies[MAX_ENEMIES];
+    int enemy_count;
+
+    Map map;
     int  floor;
+
     bool redraw;
+    char msg[MSG_SIZE];
 
 } Game;
 
+Game Game_Init();
 void Game_Increase_Floor(Game *g);
 void Game_Pickup_Coin(Game *g, int x, int y);
 void Game_Pickup_Health(Game *g, int x, int y);
+
+void Game_Spawn_Items(Game *g);
+
+void Game_Update_Enemy(Game *g);
+void Game_Wipe_Enemies(Game *g);
+void Game_Spawn_Enemies(Game *g);
 
 #endif

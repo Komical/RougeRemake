@@ -10,14 +10,17 @@ void Map_Generate(Map *m)
 
     int rooms_height = MAP_HEIGHT / ROOM_HEIGHT;
     int rooms_width  = MAP_WIDTH / ROOM_WIDTH;
-    int rooms_max = (rooms_height * rooms_width);
+    int rooms_max    = rooms_height * rooms_width;
 
-    int rooms[rooms_height][rooms_width];
+    m->start_x = 0;
+    m->start_y = 0;
+    m->end_x = 4;
+    m->end_y = 2;
 
-    int start_x = 0; 
-    int start_y = 0;
-    int end_x = 4;
-    int end_y = 2;
+    int start_x = m->start_x; 
+    int start_y = m->start_y;
+    int end_x = m->end_x;
+    int end_y = m->end_y;
     
     /* // Debug
     printf("Room Height: %d\n", rooms_height);
@@ -30,7 +33,7 @@ void Map_Generate(Map *m)
     {
         for (int rx = 0; rx < rooms_width; rx++)
         {
-            rooms[ry][rx] = 0;
+            m->rooms[ry][rx] = 0;
         }
     }
 
@@ -58,7 +61,7 @@ void Map_Generate(Map *m)
     int y = start_y;
     while (x != end_x || y != end_y)
     {
-        rooms[y][x] = 1;
+        m->rooms[y][x] = 1;
 
         if(rand() % 2)
         {
@@ -78,32 +81,35 @@ void Map_Generate(Map *m)
 
     
     // init random rooms
-    // TODO CHECK FOR ADJACENT ROOMS
     for (int ry = 0; ry < rooms_height; ry++)
     {
         for(int rx = 0; rx < rooms_width; rx++)
         {
-            if (rand() % 100 < 25)
+            if (rand() % 100 < 50)
             {
-                if(rooms[ry+1])
-                rooms[ry][rx] = 1;
+                if(
+                    (ry > 0              && m->rooms[ry-1][rx]) ||
+                    (ry < rooms_height-1 && m->rooms[ry+1][rx]) ||
+                    (rx > 0              && m->rooms[ry][rx-1]) ||
+                    (rx < rooms_width -1 && m->rooms[ry][rx+1])
+                )
+                m->rooms[ry][rx] = 1;
             }
         }
     }
     
-
     // make sure player spawns in room
-    rooms[start_y][start_x] = 1;
+    m->rooms[start_y][start_x] = 1;
 
     // make sure there is an end room
-    rooms[end_y][end_x] = 1;
+    m->rooms[end_y][end_x] = 1;
 
     // carve out the random rooms
     for (int ry = 0; ry < rooms_height; ry++)
     {
         for(int rx = 0; rx < rooms_width; rx++)
         {
-            if( rooms[ry][rx])
+            if(m->rooms[ry][rx])
             {
                 CarveRoom(m, rx, ry);
             }
@@ -115,11 +121,11 @@ void Map_Generate(Map *m)
     {
         for (int rx = 0; rx < rooms_width; rx++)
         {
-            if (!rooms[ry][rx])
+            if (!m->rooms[ry][rx])
                 continue;
 
             // RIGHT
-            if (rx < rooms_width - 1 && rooms[ry][rx + 1])
+            if (rx < rooms_width - 1 && m->rooms[ry][rx + 1])
             {
                 int door_x = rx * ROOM_WIDTH + ROOM_WIDTH - 1;
                 int door_y = ry * ROOM_HEIGHT + ROOM_HEIGHT / 2;
@@ -128,7 +134,7 @@ void Map_Generate(Map *m)
             }
 
             // LEFT
-            if (rx > 0 && rooms[ry][rx - 1])
+            if (rx > 0 && m->rooms[ry][rx - 1])
             {
                 int door_x = rx * ROOM_WIDTH;
                 int door_y = ry * ROOM_HEIGHT + ROOM_HEIGHT / 2;
@@ -137,7 +143,7 @@ void Map_Generate(Map *m)
             }
 
             // DOWN
-            if (ry < rooms_height - 1 && rooms[ry + 1][rx])
+            if (ry < rooms_height - 1 && m->rooms[ry + 1][rx])
             {
                 int door_x = rx * ROOM_WIDTH + ROOM_WIDTH / 2;
                 int door_y = ry * ROOM_HEIGHT + ROOM_HEIGHT - 1;
@@ -146,59 +152,12 @@ void Map_Generate(Map *m)
             }
 
             // UP
-            if (ry > 0 && rooms[ry - 1][rx])
+            if (ry > 0 && m->rooms[ry - 1][rx])
             {
                 int door_x = rx * ROOM_WIDTH + ROOM_WIDTH / 2;
                 int door_y = ry * ROOM_HEIGHT;
 
                 m->mapData[door_y][door_x] = DOOR;
-            }
-        }
-    }
-
-    // Add random Objects in rooms (enemies, coin, health)
-    for (int ry = 0; ry < rooms_height; ry++)
-    {
-        for (int rx = 0; rx < rooms_width;  rx++)
-        {
-            if((ry == start_y && rx == start_x)
-                || (ry == end_y && rx == end_x))
-                continue;
-
-            // Random Chance for spawning 50%
-            int do_spawn_obj = rand() % 2;
-            if(!rooms[ry][rx] || !do_spawn_obj)
-                continue;
-
-            int random = rand() % 10;
-
-            // Random X
-            int random_offset = -2 + rand() % 5;
-            int obj_x = ((rx*ROOM_WIDTH)  + ROOM_WIDTH / 2) + random_offset;
-
-            // Random Y
-            random_offset = -2 + rand() % 5;
-            int obj_y = ((ry*ROOM_HEIGHT) + ROOM_HEIGHT / 2) + random_offset;
-
-            int spawn_obj = rand() % 3;
-            switch (spawn_obj)
-            {
-                case 0:
-                {
-                    m->mapData[obj_y][obj_x] = COIN;
-                    break;
-                }
-                case 1:
-                {
-                    m->mapData[obj_y][obj_x] = ENEMY;
-                    break;
-                }
-                case 2:
-                {
-                    m->mapData[obj_y][obj_x] = HEALTH;
-                }
-                default:
-                    continue;
             }
         }
     }

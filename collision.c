@@ -20,6 +20,5 @@ void Col_Check_Player(Game *g)
         case HEALTH:
             Game_Pickup_Health(g, g->player.x, g->player.y);
             break;
-
     }
 }

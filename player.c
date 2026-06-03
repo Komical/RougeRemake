@@ -1,12 +1,15 @@
 #include "player.h"
 
 // spawn player at start of game, init vars in struct
-void Player_Init(Player *p)
+Player Player_Init()
 {
-    p->gold = 0;
-    p->xp = 0;
-    p->strength = 1;
-    p->health = 25;
+    Player p;
+    p.gold = 0;
+    p.xp = 0;
+    p.strength = 1;
+    p.health = 25;
+
+    return p;
 }
 
 // put player at x and y

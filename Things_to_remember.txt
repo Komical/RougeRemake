@@ -2,7 +2,7 @@ Creating a library:
     https://www.geeksforgeeks.org/c/how-do-i-create-a-library-in-c/
 
 compile:
-    gcc main.c input.c player.c screen.c map.c collision.c game.c -o main.exe
+    gcc main.c input.c player.c screen.c map.c collision.c game.c enemy.c -o main.exe
 
 run:
     .\main.exe
@@ -11,7 +11,7 @@ What needs to be done:
     player
         x player stats (health, strength, xp)
         x player movement
-        player win condition
+        player win condition  (floor 10)
         player lose condition (health = 0)
     enemies
         enemy movement
@@ -19,7 +19,9 @@ What needs to be done:
         fight logic
     x map generation
         x door generations
-        no orphan rooms
+        x no orphan rooms
         x fog of war
     x screen update
-    x top left message system
+    top left message system
+        x sprintf write functionality
+        Add the 3 previous messages in a list so the player doesnt miss any messages

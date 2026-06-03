@@ -17,12 +17,13 @@
 #define KEY_ESC 27
 
 
-void Mark_Visited(Player *p, Map *m)
+void Mark_Visited(Game *g)
 {
-    if (m->visited[p->y / ROOM_HEIGHT][p->x / ROOM_WIDTH] == 0)
+    if (g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] == 0)
     {
-        Screen_Set_Msg("You Venture one room deeper into the dungeon. . .");
-        m->visited[p->y / ROOM_HEIGHT][p->x / ROOM_WIDTH] = 1;
+        if(g->player.y != 1 && g->player.x != 1)
+            sprintf(g->msg,"You venture deeper into the dugeon. . .");
+        g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] = 1;
     }
 }
 
@@ -44,20 +45,23 @@ void State_Map(Game *g, char input)
             break;
         case 'r': // REFRESH
             system("cls");
-            Screen_Set_Msg("Screen Refreshed, Hopefully it looks better.");
+            sprintf(g->msg,"Screen cleared, hopefully it looks better.");
             break;
         case KEY_ESC: // QUIT TO MAIN MENU
             g->redraw = true;
             g->state = GS_MAIN_MENU;
             break;
+        case 'p':
+            Game_Increase_Floor(g);
+            break;
         default:
             if (input != 0)
-                Screen_Set_Msg("Command not recognized");
+                sprintf(g->msg,"Command not recognized.");
             break;
     }
 
     Col_Check_Player(g);
-    Mark_Visited(&g->player, &g->map);
+    Mark_Visited(g);
 }
 
 void State_Main_Menu(Game *g, char input)
@@ -83,28 +87,16 @@ void State_Combat(Game *g)
     return;
 }
 
-void Game_Init(Game *g)
+void State_Win(Game *g)
 {
-    srand(time(NULL));
-
-    g->state = GS_MAIN_MENU;
-    g->floor = 1;
-
-    Map_Generate(&g->map);
-
-    Player_Init(&g->player);
-    Player_Place(&g->player, 1, 1);
-
-    g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] = 1;
-
-    g->redraw = true;
+    return;
 }
+
 
 int main(void)
 {
-    Game g;
-
-    Game_Init(&g);
+    srand(time(NULL));
+    Game g = Game_Init();
 
     // Game Loop
     while (1)
@@ -126,6 +118,10 @@ int main(void)
 
             case GS_COMBAT:
                 State_Combat(&g);
+                break;
+
+            case GS_WIN:
+                State_Win(&g);
                 break;
         }
 

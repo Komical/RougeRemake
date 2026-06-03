@@ -8,9 +8,6 @@
 #include "map.h"
 #include "game.h"
 
-// vars
-static char currentMsg[100] = "";
-
 void Screen_Render_Map(Game *g)
 {
 
@@ -28,7 +25,7 @@ void Screen_Render_Map(Game *g)
     printf(CURSOR_HOME);
 
     // MSG 
-    printf("MSG: %s", currentMsg);
+    printf("MSG: %s", g->msg);
     printf(CURSOR_CLEAR_LINE);
     printf("\n\n");
 
@@ -37,7 +34,7 @@ void Screen_Render_Map(Game *g)
     for(x = 0; x < g->map.width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
     for (y = 0; y < g->map.height; y++)
     {
-        printf(BG_WHITE"||"C_RESET); // L BORDER
+        printf(" "BG_WHITE"|"C_RESET); // L BORDER
         for(x = 0; x < g->map.width; x++)
         {
             // Print Player
@@ -48,7 +45,21 @@ void Screen_Render_Map(Game *g)
                 continue;
             }
 
+            // Print Enemies
+            bool did_spawn_enemy = false;
+            for (int i = 0; i < g->enemy_count; i++)
+                if (g->enemies[i].x == x && g->enemies[i].y == y)
+                {
+                    printf(C_BRED"%c"C_RESET, g->enemies[i].symbol);
+                    did_spawn_enemy = true;
+                    break;
+                }
+            if (did_spawn_enemy)
+                continue;
+
+            /*
             // only print visited rooms
+            // FOG OF WAR
             int rx = x / ROOM_WIDTH;
             int ry =  y / ROOM_HEIGHT;
 
@@ -57,6 +68,7 @@ void Screen_Render_Map(Game *g)
                 printf(" ");
                 continue;
             }
+            */
 
             // print map content
             switch (g->map.mapData[y][x])
@@ -87,11 +99,6 @@ void Screen_Render_Map(Game *g)
                     printf(C_GREEN"%c"C_RESET, g->map.mapData[y][x]);
                     break;
                 }
-                case ENEMY:
-                {
-                    printf(C_BRED"%c"C_RESET, g->map.mapData[y][x]);
-                    break;
-                }
                 default:
                 {
                     printf("%c", g->map.mapData[y][x]);
@@ -99,7 +106,7 @@ void Screen_Render_Map(Game *g)
                 }
             }
         }
-        printf(BG_WHITE"||"C_RESET); // R BORDER
+        printf(BG_WHITE"|"C_RESET" "); // R BORDER
         printf("\n");
     }
     for(x = 0; x < g->map.width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // BOTTOM BORDER
@@ -129,14 +136,14 @@ void Screen_Render_Combat(Game *g)
 {
     if(g->redraw == false)
         return;
-
     return;
 }
 
-void Screen_Set_Msg(char *msg)
+void Screen_Render_Win(Game *g)
 {
-    strncpy(currentMsg, msg, sizeof(currentMsg)-1);
-    currentMsg[sizeof(currentMsg) - 1]= '\0';
+    system("cls");
+    printf("You Win!\n");
+    printf("TODO: Make this screen better");
 }
 
 void Screen_Render(Game *g)
@@ -153,6 +160,10 @@ void Screen_Render(Game *g)
         
         case GS_COMBAT:
             Screen_Render_Combat(g);
+            break;
+
+        case GS_WIN:
+            Screen_Render_Win(g);
             break;
     }
 }

@@ -14,7 +14,7 @@ typedef struct
     int health;
 } Player;
 
-void Player_Init(Player *p);
+Player Player_Init();
 void Player_Place(Player *p, int x, int y);
 void Player_Move(Player *p, int dx, int dy);
 void Player_Invalid_Move(Player *p);
