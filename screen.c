@@ -28,7 +28,6 @@ void Screen_Render_Map(Game *g)
     printf("MSG: %s", g->msg);
     printf(CURSOR_CLEAR_LINE);
     printf("\n\n");
-
     
     // GAME SCREEN
     for(x = 0; x < g->map.width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
@@ -45,19 +44,6 @@ void Screen_Render_Map(Game *g)
                 continue;
             }
 
-            // Print Enemies
-            bool did_spawn_enemy = false;
-            for (int i = 0; i < g->enemy_count; i++)
-                if (g->enemies[i].x == x && g->enemies[i].y == y)
-                {
-                    printf(C_BRED"%c"C_RESET, g->enemies[i].symbol);
-                    did_spawn_enemy = true;
-                    break;
-                }
-            if (did_spawn_enemy)
-                continue;
-
-            /*
             // only print visited rooms
             // FOG OF WAR
             int rx = x / ROOM_WIDTH;
@@ -68,7 +54,19 @@ void Screen_Render_Map(Game *g)
                 printf(" ");
                 continue;
             }
-            */
+
+            // Print Enemies
+            bool did_spawn_enemy = false;
+            for (int i = 0; i < g->enemy_count; i++)
+                if (g->enemies[i].x == x && g->enemies[i].y == y)
+                {
+                    printf(C_BRED"%c"C_RESET, g->enemies[i].symbol);
+                    did_spawn_enemy = true;
+                    break;
+                }
+
+            if (did_spawn_enemy)
+                continue;
 
             // print map content
             switch (g->map.mapData[y][x])
@@ -113,11 +111,11 @@ void Screen_Render_Map(Game *g)
 
     // UI
     printf("\n");
-    printf("    FLOOR: [%d]",   g->floor            );
-    printf("    HEALTH: [%d]",  g->player.health    );    
+    printf("    FLOOR: [%d]",    g->floor           );
+    printf("    HEALTH: [%d]",   g->player.health   );    
     printf("    STRENGTH: [%d]", g->player.strength );    
-    printf("    GOLD: [%d]",  g->player.gold        );
-    printf("    EXP: [%d]\n",  g->player.xp         );
+    printf("    GOLD: [%d]",     g->player.gold     );
+    printf("    EXP: [%d]\n",    g->player.xp       );
 }
 
 void Screen_Render_Main_Menu(Game *g)

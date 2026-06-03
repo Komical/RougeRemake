@@ -12,6 +12,15 @@ Enemy Enemy_Spawn(int x, int y)
     return e;
 }
 
+void Enemy_Death(Enemy *e)
+{
+    e->x = -1;
+    e->y = -1;
+    e->prev_x = -1;
+    e->prev_y = -1;
+    e->symbol = '?';
+}
+
 // put Enemy at x and y
 void Enemy_Place(Enemy *e, int x, int y)
 {

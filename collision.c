@@ -1,5 +1,7 @@
+#include <stdio.h>
 #include "collision.h"
 #include "player.h"
+#include "enemy.h"
 #include "map.h"
 #include "game.h"
 
@@ -20,5 +22,17 @@ void Col_Check_Player(Game *g)
         case HEALTH:
             Game_Pickup_Health(g, g->player.x, g->player.y);
             break;
+    }
+}
+
+void Col_Check_Combat(Game *g)
+{
+    for(int i = 0; i < MAX_ENEMIES; i++)
+    {
+        if(g->enemies[i].x == g->player.x && g->enemies[i].y == g->player.y)
+        {
+            g->current_enemy = &g->enemies[i];
+            g->state = GS_COMBAT;
+        }
     }
 }

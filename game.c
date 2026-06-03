@@ -111,6 +111,7 @@ void Game_Spawn_Items(Game *g)
 }
 
 void Game_Update_Enemy(Game *g)
+// moves enemies toward player if in the same room
 {
     return;
 }
@@ -167,7 +168,7 @@ void Game_Spawn_Enemies(Game *g)
             int enemy_y = ((ry*ROOM_HEIGHT) + ROOM_HEIGHT / 2) + random_offset;
 
             Enemy e = Enemy_Spawn(enemy_x, enemy_y);
-            e.symbol = 'E';
+            e.symbol = 'E'; // TODO: MORE ENEMY TYPES
             g->enemies[g->enemy_count] = e;
             g->enemy_count++;
         }

@@ -60,6 +60,7 @@ void State_Map(Game *g, char input)
             break;
     }
 
+    Col_Check_Combat(g);
     Col_Check_Player(g);
     Mark_Visited(g);
 }
@@ -84,7 +85,10 @@ void State_Main_Menu(Game *g, char input)
 
 void State_Combat(Game *g)
 {
-    return;
+    g->redraw = true;
+    sprintf(g->msg, "Enemy Slain!");
+    Enemy_Death(g->current_enemy);
+    g->state = GS_MAP;
 }
 
 void State_Win(Game *g)

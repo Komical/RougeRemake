@@ -26,6 +26,7 @@ typedef struct
 
     Enemy enemies[MAX_ENEMIES];
     int enemy_count;
+    Enemy *current_enemy;
 
     Map map;
     int  floor;
