@@ -9,6 +9,9 @@ Enemy Enemy_Spawn(int x, int y)
     e.prev_x = x;
     e.prev_y = y;
 
+    e.health = 100;
+    e.max_health = 100;
+
     return e;
 }
 

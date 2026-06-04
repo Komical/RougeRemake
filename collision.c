@@ -32,7 +32,8 @@ void Col_Check_Combat(Game *g)
         if(g->enemies[i].x == g->player.x && g->enemies[i].y == g->player.y)
         {
             g->current_enemy = &g->enemies[i];
-            g->state = GS_COMBAT;
+            Game_State_Change(g, GS_COMBAT);
+            break;
         }
     }
 }

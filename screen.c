@@ -10,10 +10,6 @@
 
 void Screen_Render_Map(Game *g)
 {
-
-    if(g->redraw == false)
-        return;
-
     int col, line;
     int x, y;
 
@@ -120,21 +116,50 @@ void Screen_Render_Map(Game *g)
 
 void Screen_Render_Main_Menu(Game *g)
 {
-    if(g->redraw == false)
-        return;
-
-    system("cls");
     printf("MAIN MENU. SPACEBAR TO START");
-    g->redraw = false;
 
     return;
 }
 
 void Screen_Render_Combat(Game *g)
 {
-    if(g->redraw == false)
-        return;
-    return;
+    int screen_width = 80;
+    int screen_height = 20;
+    Enemy *e = g->current_enemy;
+
+    // MSG 
+    printf("MSG: %s", g->msg);
+    printf(CURSOR_CLEAR_LINE);
+    printf("\n\n");
+
+    //Enemy portrait
+    for(int i = 0; i < screen_width; i++)
+        printf(BG_WHITE" "C_RESET);
+
+    printf("\n\n\n\n");
+    printf("%c", e->symbol);// replace with ascii art
+    printf("\n\n\n\n");
+
+    for(int i = 0; i < screen_width; i++)
+        printf(BG_WHITE" "C_RESET);
+
+    printf("\n\n");
+    
+    // print enemy stats: health, current turn, maybe have it in red or a diff color
+    printf(C_RED"E HEALTH: [%d/%d]\n"C_RESET, e->health, e->max_health);
+    // player UI
+    printf("\n");
+    printf("FLOOR: [%d]",    g->floor               );
+    printf("    HEALTH: [%d]",   g->player.health   );    
+    printf("    STRENGTH: [%d]", g->player.strength );    
+    printf("    GOLD: [%d]",     g->player.gold     );
+    printf("    EXP: [%d]\n\n",    g->player.xp     );
+
+    // print 4 moves
+    printf("1. MOVE [1]\t\t");
+    printf("2. MOVE [2]\n");
+    printf("3. MOVE [3]\t\t");
+    printf("4. MOVE [4]\n");
 }
 
 void Screen_Render_Win(Game *g)

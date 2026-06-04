@@ -31,7 +31,6 @@ typedef struct
     Map map;
     int  floor;
 
-    bool redraw;
     char msg[MSG_SIZE];
 
 } Game;
@@ -43,8 +42,9 @@ void Game_Pickup_Health(Game *g, int x, int y);
 
 void Game_Spawn_Items(Game *g);
 
-void Game_Update_Enemy(Game *g);
+void Game_Update_Enemies(Game *g);
 void Game_Wipe_Enemies(Game *g);
 void Game_Spawn_Enemies(Game *g);
+void Game_State_Change(Game *g, int state);
 
 #endif

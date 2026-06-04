@@ -5,6 +5,7 @@
 #include "player.h"
 #include "map.h"
 #include "enemy.h"
+#include "screen.h"
 
 void Game_Increase_Floor(Game *g)
 {
@@ -110,10 +111,54 @@ void Game_Spawn_Items(Game *g)
     }
 }
 
-void Game_Update_Enemy(Game *g)
+void Game_Update_Enemies(Game *g)
 // moves enemies toward player if in the same room
 {
-    return;
+    if (g->enemy_count == 0)
+    {
+        return;
+    }
+
+    int player_room_x = g->player.x / ROOM_WIDTH;
+    int player_room_y = g->player.y / ROOM_HEIGHT;
+    int enemy_room_x;
+    int enemy_room_y;
+
+    int dist_x; // how far e to p 
+    int dist_y; 
+
+    Player *p = &g->player;
+
+    // check if in same room
+    for (int i = 0; i < g->enemy_count; i++)
+    {   
+        Enemy *e = &g->enemies[i]; // if i didnt flag, enemies would run through the wall AND the ghost ? would come after you
+        enemy_room_x = e->x / ROOM_WIDTH;
+        enemy_room_y = e->y / ROOM_HEIGHT;
+
+        // check if enemy is dead
+        if (e->symbol == '?')
+            continue;
+
+        // check if in same room
+        if(enemy_room_x != player_room_x || 
+           enemy_room_y != player_room_y)
+        {
+            continue;
+        }
+
+        // get distance + move enemy toward player
+        dist_x = p->x - e->x;
+        dist_y = p->y - e->y;
+        if(abs(dist_x) > abs(dist_y))
+        {
+            Enemy_Move(e, dist_x > 0 ? 1 : -1, 0);
+        }
+        else
+        {
+            Enemy_Move(e, 0, dist_y > 0 ? 1 : -1);
+        }
+    }
 }
 
 void Game_Wipe_Enemies(Game *g)
@@ -175,11 +220,39 @@ void Game_Spawn_Enemies(Game *g)
     }
 }
 
+void Game_State_Change(Game *g, int state)
+{
+    switch (state)
+    {
+    case GS_MAIN_MENU:
+        system("cls");
+        g->state = GS_MAIN_MENU;
+        break;
+    case GS_MAP:
+        system("cls");
+        g->state = GS_MAP;
+        break;
+    case GS_COMBAT:
+        system("cls");
+        sprintf(g->msg, "Combat Started. . .");
+        g->state = GS_COMBAT;
+        break;
+    case GS_WIN:
+        system("cls");
+        g->state = GS_WIN;
+        break;
+    case GS_LOSE:
+        system("cls");
+        g->state = GS_LOSE;
+        break;
+    }
+}
+
 Game Game_Init()
 {
     Game g;
 
-    g.state = GS_MAIN_MENU;
+    Game_State_Change(&g, GS_MAIN_MENU);
     g.floor = 1;
     sprintf(g.msg, "");
 
@@ -190,9 +263,9 @@ Game Game_Init()
     Player_Place(&g.player, 1, 1);
 
     g.map.visited[g.player.y / ROOM_HEIGHT][g.player.x / ROOM_WIDTH] = 1;
-    g.redraw = true;
 
     Game_Wipe_Enemies(&g);
 
+    Screen_Render(&g);
     return g;
 }

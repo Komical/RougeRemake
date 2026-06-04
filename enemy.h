@@ -5,10 +5,15 @@
 
 typedef struct 
 {
+    
     int x;
     int y;
     int prev_x;
     int prev_y;
+
+    int health;
+    int max_health;
+
     char symbol;
 
 } Enemy;

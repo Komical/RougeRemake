@@ -48,8 +48,7 @@ void State_Map(Game *g, char input)
             sprintf(g->msg,"Screen cleared, hopefully it looks better.");
             break;
         case KEY_ESC: // QUIT TO MAIN MENU
-            g->redraw = true;
-            g->state = GS_MAIN_MENU;
+            Game_State_Change(g, GS_MAIN_MENU);
             break;
         case 'p':
             Game_Increase_Floor(g);
@@ -60,8 +59,11 @@ void State_Map(Game *g, char input)
             break;
     }
 
-    Col_Check_Combat(g);
     Col_Check_Player(g);
+    
+    Game_Update_Enemies(g);
+    Col_Check_Combat(g);
+    
     Mark_Visited(g);
 }
 
@@ -70,8 +72,7 @@ void State_Main_Menu(Game *g, char input)
     switch (input)
     {
         case ' ':
-            g->state = GS_MAP;
-            g->redraw = true;
+            Game_State_Change(g, GS_MAP);
             break;
 
         case KEY_ESC:
@@ -83,12 +84,40 @@ void State_Main_Menu(Game *g, char input)
     }
 }
 
-void State_Combat(Game *g)
+void State_Combat(Game *g, char input)
 {
-    g->redraw = true;
-    sprintf(g->msg, "Enemy Slain!");
-    Enemy_Death(g->current_enemy);
-    g->state = GS_MAP;
+    system("cls");
+    switch(input)
+    {
+        case '1': // 1
+        {
+            sprintf(g->msg, "Enemy Slain!");
+            Enemy_Death(g->current_enemy);
+            Game_State_Change(g, GS_MAP);
+            break;
+        }
+        case '2':
+        {
+            sprintf(g->msg, "Attack 2!");
+            break;
+        }
+        case '3':
+        {
+            sprintf(g->msg, "Attack 3!");
+            break;
+        }
+        case '4':
+        {
+            sprintf(g->msg, "Attack 4!");
+            break;
+        }
+        default:
+        {
+        if (input != 0)
+            sprintf(g->msg,"Command not recognized.");
+        break;
+        }
+    }
 }
 
 void State_Win(Game *g)
@@ -96,19 +125,19 @@ void State_Win(Game *g)
     return;
 }
 
-
 int main(void)
 {
     srand(time(NULL));
     Game g = Game_Init();
-
     // Game Loop
     while (1)
     {
         char input = Input_Handle();
 
-        if (input != 0)
-            g.redraw = true;
+        if (input == 0)
+        {
+            continue;
+        }
 
         switch(g.state)
         {
@@ -121,18 +150,13 @@ int main(void)
                 break;
 
             case GS_COMBAT:
-                State_Combat(&g);
+                State_Combat(&g, input);
                 break;
 
             case GS_WIN:
                 State_Win(&g);
                 break;
         }
-
-        if (g.redraw)
-        {
-            Screen_Render(&g);
-            g.redraw = false;
-        }
+        Screen_Render(&g);
     }
 }
