@@ -8,6 +8,25 @@
 #include "map.h"
 #include "game.h"
 
+void Screen_Render_File(const char *filename)
+{
+    FILE *f = fopen(filename, "r");
+
+    if (f == NULL)
+    {
+        return;
+    }
+
+    char ch;
+
+    while((ch = fgetc(f)) != EOF)
+    {
+        putchar(ch);
+    }
+
+    fclose(f);
+}
+
 void Screen_Render_Map(Game *g)
 {
     int col, line;
@@ -136,9 +155,9 @@ void Screen_Render_Combat(Game *g)
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
 
-    printf("\n\n\n\n");
-    printf("%c", e->symbol);// replace with ascii art
-    printf("\n\n\n\n");
+    printf("\n\n");
+    Screen_Render_File("art_spider.txt");
+    printf("\n\n");
 
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
@@ -190,3 +209,4 @@ void Screen_Render(Game *g)
             break;
     }
 }
+

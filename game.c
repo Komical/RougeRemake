@@ -7,6 +7,50 @@
 #include "enemy.h"
 #include "screen.h"
 
+void Game_Player_turn(Game *g, int move)
+// Handles player in combat state
+{
+    switch(move)
+    {
+        case '1':
+        sprintf(g->msg, "Enemy took 5 dmg");
+        
+            break;
+        case '2':
+            break;
+        case '3':
+            break;
+        case '4':
+            break;
+    }
+
+    return;
+}
+
+void Game_Enemy_turn(Game*g, int move)
+// Handles enemy in combat state
+{
+    switch(move)
+    {
+        case '1':
+            break;
+        case '2':
+            break;
+        case '3':
+            break;
+        case '4':
+            break;
+    }
+
+    return;
+}
+
+void Game_Check_Combat_State(Game *g)
+// checks for key events: enemy health = 0
+{
+
+}
+
 void Game_Increase_Floor(Game *g)
 {
     g->floor++;
@@ -150,7 +194,12 @@ void Game_Update_Enemies(Game *g)
         // get distance + move enemy toward player
         dist_x = p->x - e->x;
         dist_y = p->y - e->y;
-        if(abs(dist_x) > abs(dist_y))
+
+        if(abs(dist_x) == abs(dist_y))
+        {
+            return;
+        }
+        else if(abs(dist_x) > abs(dist_y))
         {
             Enemy_Move(e, dist_x > 0 ? 1 : -1, 0);
         }

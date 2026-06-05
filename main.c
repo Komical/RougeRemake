@@ -60,8 +60,8 @@ void State_Map(Game *g, char input)
     }
 
     Col_Check_Player(g);
-    
     Game_Update_Enemies(g);
+    Col_Check_Enemies(g);
     Col_Check_Combat(g);
     
     Mark_Visited(g);

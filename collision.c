@@ -25,6 +25,19 @@ void Col_Check_Player(Game *g)
     }
 }
 
+void Col_Check_Enemies(Game *g)
+{
+    for (int i = 0; i < g->enemy_count; i++)
+    {
+        Enemy *e = &g->enemies[i];
+
+        if (g->map.mapData[e->y][e->x] == WALL)
+        {
+            Enemy_Invalid_Move(e);
+        }
+    }
+}
+
 void Col_Check_Combat(Game *g)
 {
     for(int i = 0; i < MAX_ENEMIES; i++)
