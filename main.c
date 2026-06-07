@@ -5,17 +5,17 @@
 #include <time.h>
 
 // MY LIBS
+#include "game.h"
 #include "input.h"
 #include "player.h"
+#include "enemy.h"
 #include "screen.h"
 #include "map.h"
-#include "game.h"
 #include "collision.h"
 #include "colors.h"
 
 //Keys
 #define KEY_ESC 27
-
 
 void Mark_Visited(Game *g)
 {
@@ -84,16 +84,68 @@ void State_Main_Menu(Game *g, char input)
     }
 }
 
+
+void Display_Next_Turn(Game *g, int type)
+// helper for State_Combat
+{
+    switch(type)
+    {
+        case ATK:
+            sprintf(g->msg_next_turn, "Enemy will "C_RED"ATK"C_RESET" for [%d]\n", g->current_enemy->strength);
+            break;
+
+        case DEF:
+            sprintf(g->msg_next_turn, "Enemy will "C_BLUE"DEF"C_RESET" for [%d]\n", g->current_enemy->strength);
+            break;
+
+        case SCALE:
+            sprintf(g->msg_next_turn, "Enemy will "C_GREEN"BUFF"C_RESET" for [%d]\n", g->current_enemy->scale);
+            break;
+
+        default:
+            sprintf(g->msg_next_turn, "Shut down your computer and lock the door. . .\n");
+    }
+}
+
+void Display_Current_Turn(Game *g, int type)
+{
+
+    switch(type)
+    {
+        case ATK:
+            sprintf(g->msg_current_turn, "Enemy "C_RED"ATTACKED"C_RESET" for [%d]\n", g->current_enemy->strength);
+            break;
+
+        case DEF:
+            sprintf(g->msg_current_turn, "Enemy "C_BLUE"DEFENDED"C_RESET" for [%d]\n", g->current_enemy->strength);
+            break;
+
+        case SCALE:
+            sprintf(g->msg_current_turn, "Enemy "C_GREEN"BUFFED"C_RESET" for [%d]\n", g->current_enemy->scale);
+            break;
+
+        default:
+            sprintf(g->msg_current_turn, "Shut down your computer and lock the door. . .\n");
+    }
+}
+
 void State_Combat(Game *g, char input)
 {
-    system("cls");
+    //system("cls");
+
+    // Say what enemy is going to do next turn
+    Display_Next_Turn(g, g->current_enemy->turn_pattern[g->current_enemy->current_turn+1]);
+    Display_Current_Turn(g, g->current_enemy->turn_pattern[g->current_enemy->current_turn]);
+
+    printf("DEBUG: TURN %d\n", g->current_enemy->current_turn);
+    printf("DEBUG: ENEMY DOING: %d\n", g->current_enemy->turn_pattern[g->current_enemy->current_turn]);
+    // Player's turn
+    // Player's turn
     switch(input)
     {
-        case '1': // 1
+        case '1': // attack
         {
-            sprintf(g->msg, "Enemy Slain!");
-            Enemy_Death(g->current_enemy);
-            Game_State_Change(g, GS_MAP);
+            g->current_enemy->health -= g->player.strength;
             break;
         }
         case '2':
@@ -118,7 +170,37 @@ void State_Combat(Game *g, char input)
         break;
         }
     }
+
+    // Check for enemy death
+    if (g->current_enemy->health <= 0)
+    {
+        sprintf(g->msg, "Enemy Slain!");
+        Enemy_Death(g->current_enemy);
+        Game_State_Change(g, GS_MAP);
+    }
+
+    // Enemies turn
+    switch(g->current_enemy->turn_pattern[g->current_enemy->current_turn])
+    {
+        case ATK:
+            g->player.health -= g->current_enemy->strength;
+            break;
+
+        case DEF:
+            g->current_enemy->defense += g->current_enemy->strength;
+            break;
+
+        case SCALE:
+            g->current_enemy->strength += g->current_enemy->scale;
+            break;
+    }
+
+    if (g->current_enemy->current_turn < PATTERN_SIZE)
+        g->current_enemy->current_turn++;
+    else
+        g->current_enemy->current_turn = 0;
 }
+
 
 void State_Win(Game *g)
 {
@@ -157,6 +239,7 @@ int main(void)
                 State_Win(&g);
                 break;
         }
+        
         Screen_Render(&g);
     }
 }

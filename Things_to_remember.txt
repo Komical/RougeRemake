@@ -14,15 +14,17 @@ What needs to be done:
         x player win condition  (floor 10)
         player lose condition (health = 0)
     enemies
-        enemy movement
-        combat screen
-        fight logic
+        x enemy movement
+        x combat screen
+        x fight logic
         x enemy entities
         x enemy death
+        tell player what the next move is 
     x map generation
         x door generations
         x no orphan rooms
         x fog of war
+        balance the spawn rates of enemies and items
     x screen update
     top left message system
         x sprintf write functionality

@@ -7,25 +7,20 @@
 #include "player.h"
 #include "map.h"
 #include "game.h"
+#include "enemy.h"
 
-void Screen_Render_File(const char *filename)
-{
-    FILE *f = fopen(filename, "r");
+//ART - MAKE THIS WORK LATER
+const char sprite_spider[] = {
+    #embed "art_spider.txt"
+    ,0};
 
-    if (f == NULL)
-    {
-        return;
-    }
+const char sprite_skull[] = {
+#embed "art_skull.txt"
+,0};
 
-    char ch;
-
-    while((ch = fgetc(f)) != EOF)
-    {
-        putchar(ch);
-    }
-
-    fclose(f);
-}
+const char sprite_wizard[] = {
+#embed "art_wizard.txt"
+,0};
 
 void Screen_Render_Map(Game *g)
 {
@@ -156,8 +151,27 @@ void Screen_Render_Combat(Game *g)
         printf(BG_WHITE" "C_RESET);
 
     printf("\n\n");
-    Screen_Render_File("art_spider.txt");
+
+    switch(e->type)
+    {
+        case ENEMY_WIZARD:
+            printf(sprite_wizard);
+            break;
+
+        case ENEMY_SPIDER:
+            printf(sprite_spider);
+            break;
+        
+        case ENEMY_SKULL:
+            printf(sprite_skull);
+            break;
+    }
+
     printf("\n\n");
+
+    printf(g->msg_current_turn);
+    printf(g->msg_next_turn);
+    printf("\n");
 
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
@@ -175,10 +189,10 @@ void Screen_Render_Combat(Game *g)
     printf("    EXP: [%d]\n\n",    g->player.xp     );
 
     // print 4 moves
-    printf("1. MOVE [1]\t\t");
-    printf("2. MOVE [2]\n");
-    printf("3. MOVE [3]\t\t");
-    printf("4. MOVE [4]\n");
+    printf("[1] ATK  [%d]\t\t", g->player.strength);
+    printf("[2] DEF  [%d]\n", g->player.strength);
+    printf("[3] MOVE [3]\t\t");
+    printf("[4] MOVE [4]\n");
 }
 
 void Screen_Render_Win(Game *g)

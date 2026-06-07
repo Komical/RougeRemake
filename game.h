@@ -32,6 +32,9 @@ typedef struct
     int  floor;
 
     char msg[MSG_SIZE];
+    char msg_current_turn[MSG_SIZE];
+    char msg_next_turn[MSG_SIZE];
+
 
 } Game;
 

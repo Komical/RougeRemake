@@ -7,50 +7,6 @@
 #include "enemy.h"
 #include "screen.h"
 
-void Game_Player_turn(Game *g, int move)
-// Handles player in combat state
-{
-    switch(move)
-    {
-        case '1':
-        sprintf(g->msg, "Enemy took 5 dmg");
-        
-            break;
-        case '2':
-            break;
-        case '3':
-            break;
-        case '4':
-            break;
-    }
-
-    return;
-}
-
-void Game_Enemy_turn(Game*g, int move)
-// Handles enemy in combat state
-{
-    switch(move)
-    {
-        case '1':
-            break;
-        case '2':
-            break;
-        case '3':
-            break;
-        case '4':
-            break;
-    }
-
-    return;
-}
-
-void Game_Check_Combat_State(Game *g)
-// checks for key events: enemy health = 0
-{
-
-}
-
 void Game_Increase_Floor(Game *g)
 {
     g->floor++;
@@ -229,11 +185,12 @@ void Game_Spawn_Enemies(Game *g)
     int do_spawn_enemy; // pick whether to spawn an object
     int rooms_height = MAP_HEIGHT / ROOM_HEIGHT;
     int rooms_width  = MAP_WIDTH / ROOM_WIDTH;
-    int rooms_max    = rooms_height * rooms_width;
     int start_y      = g->map.start_y; // start room
     int start_x      = g->map.start_x;
     int end_y        = g->map.end_y; // end room
     int end_x        = g->map.end_x;
+
+    do_spawn_enemy = 1;
 
     for (int ry = 0; ry < rooms_height; ry++)
     {
@@ -249,9 +206,9 @@ void Game_Spawn_Enemies(Game *g)
             continue;
 
             // random chance to spawn or not
-            do_spawn_enemy = rand() % 2;
-            if(!do_spawn_enemy)
-                continue;
+            //do_spawn_enemy = rand() % 2;
+            //if(do_spawn_enemy == 0)
+                //continue;
 
             // Random X
             int random_offset = -2 + rand() % 5;
@@ -261,8 +218,9 @@ void Game_Spawn_Enemies(Game *g)
             random_offset = -2 + rand() % 5;
             int enemy_y = ((ry*ROOM_HEIGHT) + ROOM_HEIGHT / 2) + random_offset;
 
-            Enemy e = Enemy_Spawn(enemy_x, enemy_y);
-            e.symbol = 'E'; // TODO: MORE ENEMY TYPES
+            int enemy_type = 1 + rand() % 3;
+
+            Enemy e = Enemy_Spawn(enemy_x, enemy_y, enemy_type);
             g->enemies[g->enemy_count] = e;
             g->enemy_count++;
         }
@@ -314,6 +272,7 @@ Game Game_Init()
     g.map.visited[g.player.y / ROOM_HEIGHT][g.player.x / ROOM_WIDTH] = 1;
 
     Game_Wipe_Enemies(&g);
+    Game_Spawn_Enemies(&g);
 
     Screen_Render(&g);
     return g;

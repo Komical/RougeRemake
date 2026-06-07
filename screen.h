@@ -5,6 +5,7 @@
 #include "player.h"
 #include "map.h"
 #include "game.h"
+#include "enemy.h"
 #include "colors.h"
 
 void Screen_Render(Game *g);
