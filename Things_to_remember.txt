@@ -19,7 +19,7 @@ What needs to be done:
         x fight logic
         x enemy entities
         x enemy death
-        tell player what the next move is 
+        x tell player what the next move is 
     x map generation
         x door generations
         x no orphan rooms
@@ -28,10 +28,10 @@ What needs to be done:
     x screen update
     top left message system
         x sprintf write functionality
-        Add the 3 previous messages in a list so the player doesnt miss any messages
+        x Add the 3 previous messages in a list so the player doesnt miss any messages
     screens
         main menu
-        combat 
+        x combat 
         win 
         death
 
