@@ -36,6 +36,7 @@ void Screen_Render_Map(Game *g)
     // MSG 
     for (int i = 0; i < MSG_COUNT; i++)
     {
+        printf(CURSOR_CLEAR_LINE);
         const char *msg = Msg_Get(&g->msglog, i);
         printf("[%d]: %s\n", i+1, msg);
     }
@@ -150,6 +151,7 @@ void Screen_Render_Combat(Game *g)
     // MSG 
     for (int i = 0; i < MSG_COUNT; i++)
     {
+        printf(CURSOR_CLEAR_LINE);
         const char *msg = Msg_Get(&g->msglog, i);
         printf("[%d]: %s\n", i+1, msg);
     }
