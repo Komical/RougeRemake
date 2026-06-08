@@ -2,6 +2,7 @@
 #include <stdio.h>
 
 #include "game.h"
+#include "gamestate.h"
 #include "player.h"
 #include "map.h"
 #include "enemy.h"
@@ -43,19 +44,17 @@ void Game_Pickup_Coin(Game *g, int x, int y)
 // Player health collision
 void Game_Pickup_Health(Game *g, int x, int y)
 {
+    int heal_val = 25;
+
     if (g->map.mapData[y][x] != HEALTH)
         return;
-    if (g->player.health == 100)
+    if (g->player.health == g->player.max_health)
         return;
 
-    int val = 25;
-    g->player.health += val;
-
-    if (g->player.health > 100)
-        g->player.health = 100;
+    Player_Gain_Health(&g->player, heal_val);
 
     g->map.mapData[y][x] = FLOOR;
-    sprintf(g->msg, "+%d HEALTH", val);
+    sprintf(g->msg, "+%d HEALTH", heal_val);
 }
 
 void Game_Spawn_Items(Game *g)
@@ -227,39 +226,47 @@ void Game_Spawn_Enemies(Game *g)
     }
 }
 
-void Game_State_Change(Game *g, int state)
+void Game_Enemy_Attack(Game *g)
 {
-    switch (state)
+    int dmg_taken = g->current_enemy->strength;
+
+    if (g->player.defense >= dmg_taken)
     {
-    case GS_MAIN_MENU:
-        system("cls");
-        g->state = GS_MAIN_MENU;
-        break;
-    case GS_MAP:
-        system("cls");
-        g->state = GS_MAP;
-        break;
-    case GS_COMBAT:
-        system("cls");
-        sprintf(g->msg, "Combat Started. . .");
-        g->state = GS_COMBAT;
-        break;
-    case GS_WIN:
-        system("cls");
-        g->state = GS_WIN;
-        break;
-    case GS_LOSE:
-        system("cls");
-        g->state = GS_LOSE;
-        break;
+        g->player.defense -= dmg_taken;
+        dmg_taken = 0;
     }
+    else
+    {
+        dmg_taken -= g->player.defense;
+        g->player.defense = 0;
+    }
+
+    g->player.health -= dmg_taken;
+}
+
+void Game_Player_Attack(Game *g)
+{
+    int dmg_taken = g->player.strength;
+
+    if (g->current_enemy->defense >= dmg_taken)
+    {
+        g->current_enemy->defense -= dmg_taken;
+        dmg_taken = 0;
+    }
+    else
+    {
+        dmg_taken -= g->current_enemy->defense;
+        g->current_enemy->defense = 0;
+    }
+
+    g->current_enemy->health -= dmg_taken;
 }
 
 Game Game_Init()
 {
     Game g;
 
-    Game_State_Change(&g, GS_MAIN_MENU);
+    Gamestate_Change(&g, GS_MAIN_MENU);
     g.floor = 1;
     sprintf(g.msg, "");
 

@@ -121,17 +121,17 @@ void Screen_Render_Map(Game *g)
 
     // UI
     printf("\n");
-    printf("    FLOOR: [%d]",    g->floor           );
-    printf("    HEALTH: [%d]",   g->player.health   );    
-    printf("    STRENGTH: [%d]", g->player.strength );    
-    printf("    GOLD: [%d]",     g->player.gold     );
-    printf("    EXP: [%d]\n",    g->player.xp       );
+    printf(        "FLOOR: [%d]",        g->floor                 );
+    printf(C_GREEN "    HEALTH: [%d/%d]",   g->player.health, g->player.max_health );    
+    printf(C_BLUE  "    STRENGTH: [%d]", g->player.strength       );    
+    printf(C_YELLOW"    GOLD: [%d]",     g->player.gold           );
+    printf(C_PURPLE"    EXP: [%d/%d]"C_RESET"\n\n",  g->player.xp, g->player.max_xp);
 }
 
 void Screen_Render_Main_Menu(Game *g)
 {
+    system("cls");
     printf("MAIN MENU. SPACEBAR TO START");
-
     return;
 }
 
@@ -141,16 +141,11 @@ void Screen_Render_Combat(Game *g)
     int screen_height = 20;
     Enemy *e = g->current_enemy;
 
-    // MSG 
-    printf("MSG: %s", g->msg);
-    printf(CURSOR_CLEAR_LINE);
-    printf("\n\n");
-
     //Enemy portrait
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
 
-    printf("\n\n");
+    printf("\n");
 
     switch(e->type)
     {
@@ -167,30 +162,39 @@ void Screen_Render_Combat(Game *g)
             break;
     }
 
-    printf("\n\n");
+    printf("\n");
 
     printf(g->msg_current_turn);
     printf(g->msg_next_turn);
-    printf("\n");
+
+    // print enemy stats: health, current turn, maybe have it in red or a diff color
+    printf(C_RED   "ENEMY: "C_RESET                                        );
+    printf(C_BLUE"STRENGTH: [%d]  "C_RESET   , e->strength               );
+    printf(C_CYAN  "DEF: [%d]  "C_RESET        , e->defense                );
+    printf(C_GREEN   "HEALTH: [%d/%d]\n"C_RESET  , e->health, e->max_health  );
 
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
 
-    printf("\n\n");
-    
-    // print enemy stats: health, current turn, maybe have it in red or a diff color
-    printf(C_RED"E HEALTH: [%d/%d]\n"C_RESET, e->health, e->max_health);
+    printf("\n");
+
+    // player msg
+    printf("PLAYER "C_GREEN"[%d]"C_RESET": %s", e->num_turn, g->msg);
+    printf(CURSOR_CLEAR_LINE);
+    printf("\n");
+
     // player UI
     printf("\n");
-    printf("FLOOR: [%d]",    g->floor               );
-    printf("    HEALTH: [%d]",   g->player.health   );    
-    printf("    STRENGTH: [%d]", g->player.strength );    
-    printf("    GOLD: [%d]",     g->player.gold     );
-    printf("    EXP: [%d]\n\n",    g->player.xp     );
+    printf(        "FLOOR: [%d]",        g->floor                 );
+    printf(C_GREEN "    HEALTH: [%d/100]",   g->player.health     );
+    printf(C_CYAN  "    DEFENSE: [%d]",  g->player.defense        );
+    printf(C_BLUE  "    STRENGTH: [%d]", g->player.strength       );    
+    printf(C_YELLOW"    GOLD: [%d]",     g->player.gold           );
+    printf(C_PURPLE"    EXP: [%d]"C_RESET"\n\n",  g->player.xp    );
 
     // print 4 moves
-    printf("[1] ATK  [%d]\t\t", g->player.strength);
-    printf("[2] DEF  [%d]\n", g->player.strength);
+    printf("[1]"C_RED" ATK  [%d]\t\t"  C_RESET, g->player.strength);
+    printf("[2]"C_CYAN" DEF  [%d]\n"    C_RESET, g->player.strength);
     printf("[3] MOVE [3]\t\t");
     printf("[4] MOVE [4]\n");
 }

@@ -1,7 +1,7 @@
 #ifndef ENEMY_H
 #define ENEMY_H
 
-#define PATTERN_SIZE 7
+#define PATTERN_SIZE 8
 
 // add enemy types
 #define ENEMY_WIZARD 1
@@ -31,12 +31,14 @@ typedef struct
     int defense;
 
     int type;
+
+    char name[16];
     char symbol;
 
     int turn_pattern[8];
     int current_turn;
 
-    bool initiated;
+    int num_turn;
 } Enemy;
 
 Enemy Enemy_Spawn(int x, int y, int type);

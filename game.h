@@ -48,6 +48,8 @@ void Game_Spawn_Items(Game *g);
 void Game_Update_Enemies(Game *g);
 void Game_Wipe_Enemies(Game *g);
 void Game_Spawn_Enemies(Game *g);
-void Game_State_Change(Game *g, int state);
+
+void Game_Enemy_Attack(Game *g);
+void Game_Player_Attack(Game *g);
 
 #endif

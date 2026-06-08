@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "enemy.h"
 
 const int pattern_wizard[8] = {SCALE, DEF, ATK, SCALE, DEF, ATK, SCALE, ATK};
@@ -13,11 +15,12 @@ Enemy Enemy_Spawn(int x, int y, int type)
     e.prev_x = x;
     e.prev_y = y;
     e.current_turn = 0;
-    e.initiated = false;
+    e.num_turn = 0;
 
     switch(type)
     {
         case ENEMY_WIZARD: // low health, low atk, high scale
+            strcpy(e.name, "WIZARD");
             e.type = ENEMY_WIZARD;      
             e.symbol = 'W';
 
@@ -26,7 +29,7 @@ Enemy Enemy_Spawn(int x, int y, int type)
             e.strength = 5;
             e.scale = 10;
             
-            for(int i = 0; i <= PATTERN_SIZE; i++)
+            for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
                 e.turn_pattern[i] = pattern_wizard[i];
             }
@@ -34,6 +37,7 @@ Enemy Enemy_Spawn(int x, int y, int type)
             break;
         
         case ENEMY_SPIDER: // low health, high atk, low scale
+            strcpy(e.name, "SPIDER");
             e.type = ENEMY_SPIDER;
             e.symbol = 'S';
 
@@ -42,7 +46,7 @@ Enemy Enemy_Spawn(int x, int y, int type)
             e.strength = 10;
             e.scale = 2;
 
-            for(int i = 0; i <= PATTERN_SIZE; i++)
+            for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
                 e.turn_pattern[i] = pattern_spider[i];
             }
@@ -50,6 +54,7 @@ Enemy Enemy_Spawn(int x, int y, int type)
             break;
 
         case ENEMY_SKULL: // med health, med atk, med scale
+            strcpy(e.name, "SKULL");
             e.type = ENEMY_SKULL;
             e.symbol = 'I'; 
 
@@ -58,7 +63,7 @@ Enemy Enemy_Spawn(int x, int y, int type)
             e.strength = 5;
             e.scale = 5;
 
-            for(int i = 0; i <= PATTERN_SIZE; i++)
+            for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
                 e.turn_pattern[i] = pattern_skull[i];
             }

@@ -4,6 +4,7 @@
 #include "enemy.h"
 #include "map.h"
 #include "game.h"
+#include "gamestate.h"
 
 
 void Col_Check_Player(Game *g)
@@ -45,7 +46,7 @@ void Col_Check_Combat(Game *g)
         if(g->enemies[i].x == g->player.x && g->enemies[i].y == g->player.y)
         {
             g->current_enemy = &g->enemies[i];
-            Game_State_Change(g, GS_COMBAT);
+            Gamestate_Change(g, GS_COMBAT);
             break;
         }
     }

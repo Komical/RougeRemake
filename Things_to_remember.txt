@@ -2,7 +2,7 @@ Creating a library:
     https://www.geeksforgeeks.org/c/how-do-i-create-a-library-in-c/
 
 compile:
-    gcc main.c input.c player.c screen.c map.c collision.c game.c enemy.c -o main.exe
+    gcc main.c input.c player.c screen.c map.c collision.c game.c gamestate.c enemy.c -o main.exe
 
 run:
     .\main.exe
@@ -34,3 +34,5 @@ What needs to be done:
         combat 
         win 
         death
+
+    dont forget to fix enemy spawn rate
