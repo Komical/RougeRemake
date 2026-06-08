@@ -13,6 +13,8 @@ What needs to be done:
         x player movement
         x player win condition  (floor 10)
         player lose condition (health = 0)
+        [3][4] player moves
+        play with leveling up numbers
     enemies
         x enemy movement
         x combat screen
@@ -34,5 +36,9 @@ What needs to be done:
         x combat 
         win 
         death
+    merchant
+        y amt of gold for x strength
+    messages
+        add msg for lvl up
 
     dont forget to fix enemy spawn rate
