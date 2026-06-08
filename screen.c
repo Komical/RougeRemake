@@ -7,6 +7,7 @@
 #include "player.h"
 #include "map.h"
 #include "game.h"
+#include "messagelog.h"
 #include "enemy.h"
 
 //ART - MAKE THIS WORK LATER
@@ -27,17 +28,19 @@ void Screen_Render_Map(Game *g)
     int col, line;
     int x, y;
 
-    char msg[100];
-
     printf(CURSOR_DISABLE);
 
     // resets cursor, disable for debug mode.
     printf(CURSOR_HOME);
 
     // MSG 
-    printf("MSG: %s", g->msg);
-    printf(CURSOR_CLEAR_LINE);
-    printf("\n\n");
+    for (int i = 0; i < MSG_COUNT; i++)
+    {
+        const char *msg = Msg_Get(&g->msglog, i);
+        printf("[%d]: %s\n", i+1, msg);
+    }
+
+    printf("\n");
     
     // GAME SCREEN
     for(x = 0; x < g->map.width+4; x++) printf(BG_WHITE"-"C_RESET); printf("\n"); // TOP BORDER
@@ -137,11 +140,21 @@ void Screen_Render_Main_Menu(Game *g)
 
 void Screen_Render_Combat(Game *g)
 {
+    char msgbuffer[MSG_SIZE];
     int screen_width = 80;
     int screen_height = 20;
     Enemy *e = g->current_enemy;
 
     //Enemy portrait
+
+    // MSG 
+    for (int i = 0; i < MSG_COUNT; i++)
+    {
+        const char *msg = Msg_Get(&g->msglog, i);
+        printf("[%d]: %s\n", i+1, msg);
+    }
+    printf("\n");
+
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
 
@@ -168,9 +181,9 @@ void Screen_Render_Combat(Game *g)
     printf(g->msg_next_turn);
 
     // print enemy stats: health, current turn, maybe have it in red or a diff color
-    printf(C_RED   "ENEMY: "C_RESET                                        );
-    printf(C_BLUE"STRENGTH: [%d]  "C_RESET   , e->strength               );
-    printf(C_CYAN  "DEF: [%d]  "C_RESET        , e->defense                );
+    printf(C_RED     "ENEMY: "C_RESET                                        );
+    printf(C_BLUE    "STRENGTH: [%d]  "C_RESET   , e->strength               );
+    printf(C_CYAN    "DEF: [%d]  "C_RESET        , e->defense                );
     printf(C_GREEN   "HEALTH: [%d/%d]\n"C_RESET  , e->health, e->max_health  );
 
     for(int i = 0; i < screen_width; i++)
@@ -178,19 +191,18 @@ void Screen_Render_Combat(Game *g)
 
     printf("\n");
 
-    // player msg
-    printf("PLAYER "C_GREEN"[%d]"C_RESET": %s", e->num_turn, g->msg);
-    printf(CURSOR_CLEAR_LINE);
-    printf("\n");
+    // player msg set we need to print the turn number somewhere idk
+    //snprintf(msgbuffer, MSG_SIZE, "PLAYER "C_GREEN"[%d]"C_RESET": %s", e->num_turn, g->msglog);
+    //Msg_Add(&g->msglog, msgbuffer);
 
     // player UI
     printf("\n");
     printf(        "FLOOR: [%d]",        g->floor                 );
-    printf(C_GREEN "    HEALTH: [%d/100]",   g->player.health     );
+    printf(C_GREEN "    HEALTH: [%d/%d]",   g->player.health, g->player.max_health);
     printf(C_CYAN  "    DEFENSE: [%d]",  g->player.defense        );
     printf(C_BLUE  "    STRENGTH: [%d]", g->player.strength       );    
     printf(C_YELLOW"    GOLD: [%d]",     g->player.gold           );
-    printf(C_PURPLE"    EXP: [%d]"C_RESET"\n\n",  g->player.xp    );
+    printf(C_PURPLE"    EXP: [%d/%d]"C_RESET"\n\n",  g->player.xp, g->player.max_xp);
 
     // print 4 moves
     printf("[1]"C_RED" ATK  [%d]\t\t"  C_RESET, g->player.strength);

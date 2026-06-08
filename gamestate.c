@@ -4,6 +4,7 @@
 #include <time.h>
 
 #include "gamestate.h"
+#include "messagelog.h"
 #include "game.h"
 #include "input.h"
 #include "player.h"
@@ -18,7 +19,7 @@ void Mark_Visited(Game *g)
     if (g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] == 0)
     {
         if(g->player.y != 1 && g->player.x != 1)
-            sprintf(g->msg,"You venture deeper into the dugeon. . .");
+            Msg_Add(&g->msglog, "You venture deeper into the dugeon. . .");
         g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] = 1;
     }
 }
@@ -41,7 +42,7 @@ void Gamestate_Map(Game *g, char input)
             break;
         case 'r': // REFRESH
             system("cls");
-            sprintf(g->msg,"Screen cleared, hopefully it looks better.");
+            Msg_Add(&g->msglog, "Screen cleared, hopefully it looks better.");
             break;
         case KEY_ESC: // QUIT TO MAIN MENU
             Gamestate_Change(g, GS_MAIN_MENU);
@@ -51,7 +52,7 @@ void Gamestate_Map(Game *g, char input)
             break;
         default:
             if (input != 0)
-                sprintf(g->msg,"Command not recognized.");
+                Msg_Add(&g->msglog, "Command not recognized.");
             break;
     }
 
@@ -139,6 +140,8 @@ void Gamestate_Enter_Combat(Game *g)
 
 void Gamestate_Combat(Game *g, char input)
 {
+    char msgbuffer[MSG_SIZE];
+
     system("cls");
 
     //printf("DEBUG: TURN %d\n", g->current_enemy->current_turn);
@@ -153,34 +156,36 @@ void Gamestate_Combat(Game *g, char input)
     {
         case '1': // attack
         {
-            sprintf(g->msg, C_RED"ATK"C_RESET" %s FOR "C_RED"[%d]"C_RESET" DMG", g->current_enemy->name, g->player.strength);
+            snprintf(msgbuffer, MSG_SIZE, C_RED"ATK"C_RESET" %s FOR "C_RED"[%d]"C_RESET" DMG", g->current_enemy->name, g->player.strength);
+            Msg_Add(&g->msglog, msgbuffer);
             Game_Player_Attack(g);
             valid_turn = true;
             break;
         }
         case '2':
         {
-            sprintf(g->msg, C_BLUE"DEFENDED"C_RESET" for "C_BLUE"[%d]"C_RESET, g->player.strength);
+            snprintf(msgbuffer, MSG_SIZE,C_BLUE"DEFENDED"C_RESET" for "C_BLUE"[%d]"C_RESET, g->player.strength);
+            Msg_Add(&g->msglog, msgbuffer);
             g->player.defense += g->player.strength;
             valid_turn = true;
             break;
         }
         case '3':
         {
-            sprintf(g->msg, "Attack 3!");
+            Msg_Add(&g->msglog, "Attack 3!");
             valid_turn = true;
             break;
         }
         case '4':
         {
-            sprintf(g->msg, "Attack 4!");
+            Msg_Add(&g->msglog, "Attack 4!");
             valid_turn = true;
             break;
         }
         default:
         {
         if (input != 0)
-            sprintf(g->msg,"Command not recognized.");
+            Msg_Add(&g->msglog, "Command not recognized");
         break;
         }
     }
@@ -199,7 +204,7 @@ void Gamestate_Combat(Game *g, char input)
     // Check for enemy death
     if (g->current_enemy->health <= 0)
     {
-        sprintf(g->msg, "Enemy Slain!");
+        Msg_Add(&g->msglog, "Enemy Slain!");
         Enemy_Death(g->current_enemy);
         Gamestate_Change(g, GS_MAP);
         g->player.defense = 0;
@@ -257,7 +262,7 @@ void Gamestate_Change(Game *g, int state)
         case GS_COMBAT:
             system("cls");
             Gamestate_Enter_Combat(g);
-            sprintf(g->msg, "Combat Started. . .");
+            Msg_Add(&g->msglog, "Combat Started. . .");
             g->state = GS_COMBAT;
             break;
         case GS_WIN:

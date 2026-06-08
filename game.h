@@ -4,8 +4,8 @@
 #include "player.h"
 #include "map.h"
 #include "enemy.h"
+#include "messagelog.h"
 
-#define MSG_SIZE 256
 #define MAX_FLOOR 11
 
 #define MAX_ENEMIES 16
@@ -22,6 +22,7 @@ typedef enum
 typedef struct
 {
     GameState state;
+    MessageLog msglog;
     Player player;
 
     Enemy enemies[MAX_ENEMIES];
@@ -30,8 +31,7 @@ typedef struct
 
     Map map;
     int  floor;
-
-    char msg[MSG_SIZE];
+    
     char msg_current_turn[MSG_SIZE];
     char msg_next_turn[MSG_SIZE];
 

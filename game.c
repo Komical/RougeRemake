@@ -3,6 +3,7 @@
 
 #include "game.h"
 #include "gamestate.h"
+#include "messagelog.h"
 #include "player.h"
 #include "map.h"
 #include "enemy.h"
@@ -10,6 +11,7 @@
 
 void Game_Increase_Floor(Game *g)
 {
+    char msgbuffer[MSG_SIZE];
     g->floor++;
 
     int rem_floor = MAX_FLOOR - g->floor;
@@ -23,12 +25,14 @@ void Game_Increase_Floor(Game *g)
     Game_Spawn_Items(g);
     Game_Spawn_Enemies(g);
     Player_Place(&g->player, 1, 1);
-    sprintf(g->msg, "%d left to go . . .", rem_floor);
+    snprintf(msgbuffer, MSG_SIZE, "%d left to go . . .", rem_floor);
+    Msg_Add(&g->msglog, msgbuffer);
 }
 
 // Player coin collision
 void Game_Pickup_Coin(Game *g, int x, int y)
 {
+    char msgbuffer[MSG_SIZE];
     if (g->map.mapData[y][x] != COIN)
     {
         return;
@@ -38,12 +42,14 @@ void Game_Pickup_Coin(Game *g, int x, int y)
     g->player.gold += val;
 
     g->map.mapData[y][x] = FLOOR;
-    sprintf(g->msg, "+%d GOLD", val);
+    snprintf(msgbuffer, MSG_SIZE, "+%d GOLD", val);
+    Msg_Add(&g->msglog, msgbuffer);
 }
 
 // Player health collision
 void Game_Pickup_Health(Game *g, int x, int y)
 {
+    char msgbuffer[MSG_SIZE];
     int heal_val = 25;
 
     if (g->map.mapData[y][x] != HEALTH)
@@ -54,7 +60,8 @@ void Game_Pickup_Health(Game *g, int x, int y)
     Player_Gain_Health(&g->player, heal_val);
 
     g->map.mapData[y][x] = FLOOR;
-    sprintf(g->msg, "+%d HEALTH", heal_val);
+    snprintf(msgbuffer, MSG_SIZE, "+%d HEALTH", heal_val);
+    Msg_Add(&g->msglog, msgbuffer);
 }
 
 void Game_Spawn_Items(Game *g)
@@ -266,9 +273,10 @@ Game Game_Init()
 {
     Game g;
 
+    g.msglog = MessageLog_Init();
+
     Gamestate_Change(&g, GS_MAIN_MENU);
     g.floor = 1;
-    sprintf(g.msg, "");
 
     Map_Generate(&g.map);
     Game_Spawn_Items(&g);
