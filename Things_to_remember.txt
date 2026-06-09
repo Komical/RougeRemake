@@ -12,9 +12,8 @@ What needs to be done:
         x player stats (health, strength, xp)
         x player movement
         x player win condition  (floor 10)
-        player lose condition (health = 0)
+        x player lose condition (health = 0)
         [3][4] player moves
-        play with leveling up numbers
     enemies
         x enemy movement
         x combat screen
@@ -26,19 +25,31 @@ What needs to be done:
         x door generations
         x no orphan rooms
         x fog of war
-        balance the spawn rates of enemies and items
     x screen update
-    top left message system
-        x sprintf write functionality
+        x top left message system
+        x sprintf write functionality ( buffers )
         x Add the 3 previous messages in a list so the player doesnt miss any messages
     screens
-        main menu
+        x main menu
         x combat 
         win 
         death
+        x make a stats struct for the win / lose screen
     merchant
-        y amt of gold for x strength
+        x y amt of gold for x strength
+        say random lines
     messages
-        add msg for lvl up
+        x add msg for lvl up
+        add turn number somewhere in combat screen
 
-    dont forget to fix enemy spawn rate
+
+    balance
+        ENEMY SPAWN RATE: higher spawn rate chance per floor with a base of 2
+        item spawn rate
+        play with leveling up numbers
+        make enemies scale per floor 
+
+    maybe 
+        sound
+        solid start menu (write for loop to turn * into solid BG)
+        seed system

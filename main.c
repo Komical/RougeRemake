@@ -18,7 +18,8 @@
 int main(void)
 {
     srand(time(NULL));
-    Game g = Game_Init();
+    Game g;
+    Game_Init(&g);
 
     // Game Loop
     while (1)
@@ -46,6 +47,10 @@ int main(void)
 
             case GS_WIN:
                 Gamestate_Win(&g);
+                break;
+            
+            case GS_LOSE:
+                Gamestate_Lose(&g, input);
                 break;
         }
         

@@ -17,6 +17,7 @@
 #define HEALTH  '+'
 #define ENEMY   'E'
 #define STAIR   '^'
+#define MERCHANT 'M'
 
 typedef struct 
 {

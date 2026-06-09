@@ -21,6 +21,7 @@ void Mark_Visited(Game *g)
         if(g->player.y != 1 && g->player.x != 1)
             Msg_Add(&g->msglog, "You venture deeper into the dugeon. . .");
         g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] = 1;
+        g->stats.rooms_entered++;
     }
 }
 
@@ -29,18 +30,23 @@ void Gamestate_Map(Game *g, char input)
     switch(input)
     {
         case 'w': // UP
+        case 'W':
             Player_Move(&g->player, 0, -1);
             break;
         case 's': // DOWN
+        case 'S':
             Player_Move(&g->player, 0, 1);
             break;
         case 'a': // LEFT
+        case 'A':
             Player_Move(&g->player, -1, 0);
             break;
         case 'd': // RIGHT
+        case 'D':
             Player_Move(&g->player, 1, 0);
             break;
         case 'r': // REFRESH
+        case 'R':
             system("cls");
             Msg_Add(&g->msglog, "Screen cleared, hopefully it looks better.");
             break;
@@ -48,6 +54,7 @@ void Gamestate_Map(Game *g, char input)
             Gamestate_Change(g, GS_MAIN_MENU);
             break;
         case 'p':
+        case 'P':
             Game_Increase_Floor(g);
             break;
         default:
@@ -56,12 +63,13 @@ void Gamestate_Map(Game *g, char input)
             break;
     }
 
-    Col_Check_Player(g);
+    if (Col_Check_Player(g))
+        g->stats.steps++;
     Game_Update_Enemies(g);
     Col_Check_Enemies(g);
     Col_Check_Combat(g);
-    
     Mark_Visited(g);
+    
 }
 
 void Gamestate_Main_Menu(Game *g, char input)
@@ -80,7 +88,6 @@ void Gamestate_Main_Menu(Game *g, char input)
             break;
     }
 }
-
 
 void Gamestate_Display_Next_Turn(Game *g, int type)
 // helper for State_Combat
@@ -147,7 +154,7 @@ void Gamestate_Combat(Game *g, char input)
     //printf("DEBUG: TURN %d\n", g->current_enemy->current_turn);
     //printf("DEBUG: ENEMY DOING: %d\n", g->current_enemy->turn_pattern[g->current_enemy->current_turn]);
 
-    bool valid_turn = false;
+    bool valid_turn = true;
     int next_turn = (g->current_enemy->current_turn + 1) % PATTERN_SIZE;
     int cur_turn = g->current_enemy->current_turn;
 
@@ -159,7 +166,6 @@ void Gamestate_Combat(Game *g, char input)
             snprintf(msgbuffer, MSG_SIZE, C_RED"ATK"C_RESET" %s FOR "C_RED"[%d]"C_RESET" DMG", g->current_enemy->name, g->player.strength);
             Msg_Add(&g->msglog, msgbuffer);
             Game_Player_Attack(g);
-            valid_turn = true;
             break;
         }
         case '2':
@@ -167,25 +173,23 @@ void Gamestate_Combat(Game *g, char input)
             snprintf(msgbuffer, MSG_SIZE,C_BLUE"DEFENDED"C_RESET" for "C_BLUE"[%d]"C_RESET, g->player.strength);
             Msg_Add(&g->msglog, msgbuffer);
             g->player.defense += g->player.strength;
-            valid_turn = true;
             break;
         }
         case '3':
         {
             Msg_Add(&g->msglog, "Attack 3!");
-            valid_turn = true;
             break;
         }
         case '4':
         {
             Msg_Add(&g->msglog, "Attack 4!");
-            valid_turn = true;
             break;
         }
         default:
         {
         if (input != 0)
             Msg_Add(&g->msglog, "Command not recognized");
+            valid_turn = false;
         break;
         }
     }
@@ -208,7 +212,14 @@ void Gamestate_Combat(Game *g, char input)
         Enemy_Death(g->current_enemy);
         Gamestate_Change(g, GS_MAP);
         g->player.defense = 0;
-        Player_Gain_Xp(&g->player, 5);
+        if (Player_Gain_Xp(&g->player, 5))
+        {
+            snprintf(msgbuffer, MSG_SIZE, C_PURPLE"Level up! [%d]"C_RESET, g->player.level);
+            Msg_Add(&g->msglog, msgbuffer);
+            g->stats.hp_healed += 25;
+        }
+
+        g->stats.enemies_slain++;
         return;
     }
 
@@ -239,11 +250,35 @@ void Gamestate_Combat(Game *g, char input)
 
     // increase turn number (how many so far)
     g->current_enemy->num_turn++;
+
+    // Check for enemy death
+    if (g->player.health <= 0)
+    {
+        Gamestate_Change(g, GS_LOSE);
+    }
+
+    g->stats.turns_taken++;
 }
 
 
 void Gamestate_Win(Game *g)
 {
+    return;
+}
+
+void Gamestate_Lose(Game *g, int input)
+{
+    switch(input)
+    {
+        case ' ':
+            Game_Init(g);
+            Gamestate_Change(g, GS_MAIN_MENU);
+            break;
+        case KEY_ESC:
+            exit(0);
+            break;
+    }
+
     return;
 }
 

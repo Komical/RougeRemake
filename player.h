@@ -27,7 +27,7 @@ void Player_Move(Player *p, int dx, int dy);
 void Player_Invalid_Move(Player *p);
 void Player_Gain_Health(Player *p, int amt);
 void Player_Level_Up(Player *p);
-void Player_Gain_Xp(Player *p, int amt);
+int Player_Gain_Xp(Player *p, int amt);
 
 
 #endif

@@ -42,8 +42,10 @@ void Game_Pickup_Coin(Game *g, int x, int y)
     g->player.gold += val;
 
     g->map.mapData[y][x] = FLOOR;
-    snprintf(msgbuffer, MSG_SIZE, "+%d GOLD", val);
+    snprintf(msgbuffer, MSG_SIZE, C_YELLOW"+%d GOLD"C_RESET, val);
     Msg_Add(&g->msglog, msgbuffer);
+
+    g->stats.gold_gathered += val;
 }
 
 // Player health collision
@@ -60,8 +62,41 @@ void Game_Pickup_Health(Game *g, int x, int y)
     Player_Gain_Health(&g->player, heal_val);
 
     g->map.mapData[y][x] = FLOOR;
-    snprintf(msgbuffer, MSG_SIZE, "+%d HEALTH", heal_val);
+    snprintf(msgbuffer, MSG_SIZE, C_GREEN"+%d HEALTH"C_RESET, heal_val);
     Msg_Add(&g->msglog, msgbuffer);
+
+    g->stats.hp_healed += heal_val;
+}
+
+// Player Merchant Collision 
+void Game_Interact_Merchant(Game *g, int x, int y)
+{
+    char msgbuffer[MSG_SIZE];
+    const int COIN_INCREMENT = 10;
+    int prev_gold = g->player.gold;
+    int str_gain = 0;
+    int gold_spent = 0;
+
+    if (g->map.mapData[y][x] != MERCHANT)
+        return;
+    if (g->player.gold <= COIN_INCREMENT)
+    {
+        Msg_Add(&g->msglog, C_BLUE"Merchant: Come back when you have some coin, traveller. . ."C_RESET);
+        return;
+    }
+
+    str_gain = g->player.gold / COIN_INCREMENT;
+    g->player.gold = g->player.gold % COIN_INCREMENT;
+    g->player.strength += str_gain;
+
+    gold_spent = prev_gold - g->player.gold;
+
+    Msg_Add(&g->msglog, C_BLUE"Merchant: Pleasure doing business with you. . ."C_RESET);
+
+    snprintf(msgbuffer, MSG_SIZE, "You exchange"C_YELLOW" %d GOLD"C_RESET" for "C_BLUE"%d STRENGTH"C_RESET, gold_spent, str_gain);
+    Msg_Add(&g->msglog, msgbuffer);
+
+    g->stats.gold_spent += gold_spent;
 }
 
 void Game_Spawn_Items(Game *g)
@@ -249,6 +284,7 @@ void Game_Enemy_Attack(Game *g)
     }
 
     g->player.health -= dmg_taken;
+    g->stats.dmg_taken += dmg_taken;
 }
 
 void Game_Player_Attack(Game *g)
@@ -267,28 +303,28 @@ void Game_Player_Attack(Game *g)
     }
 
     g->current_enemy->health -= dmg_taken;
+    g->stats.dmg_done += dmg_taken;
 }
 
-Game Game_Init()
+void Game_Init(Game *g)
 {
-    Game g;
+    g->msglog = MessageLog_Init();
 
-    g.msglog = MessageLog_Init();
+    g->stats = (GameStats){0};
 
-    Gamestate_Change(&g, GS_MAIN_MENU);
-    g.floor = 1;
+    Gamestate_Change(g, GS_MAIN_MENU);
+    g->floor = 1;
 
-    Map_Generate(&g.map);
-    Game_Spawn_Items(&g);
+    Map_Generate(&g->map);
+    Game_Spawn_Items(g);
 
-    g.player = Player_Init();
-    Player_Place(&g.player, 1, 1);
+    g->player = Player_Init();
+    Player_Place(&g->player, 1, 1);
 
-    g.map.visited[g.player.y / ROOM_HEIGHT][g.player.x / ROOM_WIDTH] = 1;
+    g->map.visited[g->player.y / ROOM_HEIGHT][g->player.x / ROOM_WIDTH] = 1;
 
-    Game_Wipe_Enemies(&g);
-    Game_Spawn_Enemies(&g);
+    Game_Wipe_Enemies(g);
+    Game_Spawn_Enemies(g);
 
-    Screen_Render(&g);
-    return g;
+    Screen_Render(g);
 }

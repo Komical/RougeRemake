@@ -168,6 +168,11 @@ void Map_Generate(Map *m)
 
     m->mapData[stair_y][stair_x] = STAIR;
 
+    // Add Merchant
+    int merchant_x = start_x + ROOM_WIDTH - 2;
+    int merchant_y = start_y + 1;
+
+    m->mapData[merchant_y][merchant_x] = MERCHANT;
 }
 
 void CarveRoom(Map *m, int rx, int ry)

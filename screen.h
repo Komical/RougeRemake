@@ -13,4 +13,7 @@ void Screen_Render_Main_Menu(Game *g);
 void Screen_Render_Map(Game *g);
 void Screen_Render_Combat(Game *g);
 
+void Screen_Render_Win(Game *g);
+void Screen_Render_Lose(Game *g);
+
 #endif 

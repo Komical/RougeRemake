@@ -21,6 +21,19 @@ typedef enum
 
 typedef struct
 {
+    int enemies_slain;  //
+    int gold_gathered;  //
+    int gold_spent;     // 
+    int dmg_done;       // 
+    int dmg_taken;      //
+    int hp_healed;      //
+    int turns_taken;    //
+    int steps;          //
+    int rooms_entered;  //
+} GameStats;
+
+typedef struct
+{
     GameState state;
     MessageLog msglog;
     Player player;
@@ -35,13 +48,14 @@ typedef struct
     char msg_current_turn[MSG_SIZE];
     char msg_next_turn[MSG_SIZE];
 
-
+    GameStats stats;
 } Game;
 
-Game Game_Init();
+void Game_Init(Game *g);
 void Game_Increase_Floor(Game *g);
 void Game_Pickup_Coin(Game *g, int x, int y);
 void Game_Pickup_Health(Game *g, int x, int y);
+void Game_Interact_Merchant(Game *g, int x, int y);
 
 void Game_Spawn_Items(Game *g);
 

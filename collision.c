@@ -7,12 +7,13 @@
 #include "gamestate.h"
 
 
-void Col_Check_Player(Game *g)
+int Col_Check_Player(Game *g)
 {
     switch (g->map.mapData[g->player.y][g->player.x])
     {
         case WALL:
             Player_Invalid_Move(&g->player);
+            return 0;
             break;
         case STAIR:
             Game_Increase_Floor(g);
@@ -23,7 +24,10 @@ void Col_Check_Player(Game *g)
         case HEALTH:
             Game_Pickup_Health(g, g->player.x, g->player.y);
             break;
+        case MERCHANT:
+            Game_Interact_Merchant(g, g->player.x, g->player.y);
     }
+    return 1;
 }
 
 void Col_Check_Enemies(Game *g)

@@ -25,6 +25,7 @@ void Gamestate_Enter_Combat(Game *g);
 void Gamestate_Combat(Game *g, char input);
 
 void Gamestate_Win(Game *g);
+void Gamestate_Lose(Game *g, int input);
 
 void Gamestate_Change(Game *g, int state);
 

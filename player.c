@@ -61,10 +61,15 @@ void Player_Level_Up(Player *p)
     p->xp = p->xp % p->max_xp;
 }
 
-void Player_Gain_Xp(Player *p, int amt)
+int Player_Gain_Xp(Player *p, int amt)
 {
     p->xp += amt;
 
     if (p->xp >= p->max_xp)
+    {
         Player_Level_Up(p);
+        return 1;
+    }
+    else
+        return 0;
 }

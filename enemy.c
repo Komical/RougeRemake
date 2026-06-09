@@ -9,13 +9,11 @@ const int pattern_skull[8]  = {DEF, ATK, SCALE, DEF, ATK, SCALE, ATK, SCALE};
 // spawn Enemy at start of game, init vars in struct
 Enemy Enemy_Spawn(int x, int y, int type)
 {
-    Enemy e;
+    Enemy e = {0};
     e.x = x;
     e.y = y;
     e.prev_x = x;
     e.prev_y = y;
-    e.current_turn = 0;
-    e.num_turn = 0;
 
     switch(type)
     {

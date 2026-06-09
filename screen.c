@@ -10,16 +10,26 @@
 #include "messagelog.h"
 #include "enemy.h"
 
-//ART - MAKE THIS WORK LATER
-const char sprite_spider[] = {
+// MENU SPRITES
+
+const char SPRITE_MAIN_MENU[] = {
+    #embed "art_main_menu.txt"
+    ,0};
+
+const char SPRITE_MAIN_MENU_ALT[] = {
+    #embed "art_main_menu_alt.txt"
+    ,0};
+
+//ENEMY SPRITES
+const char SPRITE_SPIDER[] = {
     #embed "art_spider.txt"
     ,0};
 
-const char sprite_skull[] = {
+const char SPRITE_SKULL[] = {
 #embed "art_skull.txt"
 ,0};
 
-const char sprite_wizard[] = {
+const char SPRITE_WIZARD[] = {
 #embed "art_wizard.txt"
 ,0};
 
@@ -111,6 +121,11 @@ void Screen_Render_Map(Game *g)
                     printf(C_GREEN"%c"C_RESET, g->map.mapData[y][x]);
                     break;
                 }
+                case MERCHANT:
+                {
+                    printf(C_BLUE"%c"C_RESET, g->map.mapData[y][x]);
+                    break;
+                }
                 default:
                 {
                     printf("%c", g->map.mapData[y][x]);
@@ -129,13 +144,27 @@ void Screen_Render_Map(Game *g)
     printf(C_GREEN "    HEALTH: [%d/%d]",   g->player.health, g->player.max_health );    
     printf(C_BLUE  "    STRENGTH: [%d]", g->player.strength       );    
     printf(C_YELLOW"    GOLD: [%d]",     g->player.gold           );
-    printf(C_PURPLE"    EXP: [%d/%d]"C_RESET"\n\n",  g->player.xp, g->player.max_xp);
+    printf(C_PURPLE"    [%d]EXP: [%d/%d]"C_RESET"\n\n",  g->player.level,g->player.xp, g->player.max_xp);
 }
 
 void Screen_Render_Main_Menu(Game *g)
 {
+    int r = rand() % 2;
+
     system("cls");
-    printf("MAIN MENU. SPACEBAR TO START");
+
+    printf(C_CYAN);
+    if (r)
+        printf(SPRITE_MAIN_MENU);
+    else
+        printf(SPRITE_MAIN_MENU_ALT);
+    printf(C_RESET);
+
+    printf("\n");
+    
+    // didnt feel like making a centering function. . .
+    printf(C_HYELLOW"                                                     [SPACE] START\n"C_RESET);
+    printf(C_HYELLOW"                                                     [ ESC ] QUIT\n" C_RESET);
     return;
 }
 
@@ -165,15 +194,15 @@ void Screen_Render_Combat(Game *g)
     switch(e->type)
     {
         case ENEMY_WIZARD:
-            printf(sprite_wizard);
+            printf(SPRITE_WIZARD);
             break;
 
         case ENEMY_SPIDER:
-            printf(sprite_spider);
+            printf(SPRITE_SPIDER);
             break;
         
         case ENEMY_SKULL:
-            printf(sprite_skull);
+            printf(SPRITE_SKULL);
             break;
     }
 
@@ -204,7 +233,7 @@ void Screen_Render_Combat(Game *g)
     printf(C_CYAN  "    DEFENSE: [%d]",  g->player.defense        );
     printf(C_BLUE  "    STRENGTH: [%d]", g->player.strength       );    
     printf(C_YELLOW"    GOLD: [%d]",     g->player.gold           );
-    printf(C_PURPLE"    EXP: [%d/%d]"C_RESET"\n\n",  g->player.xp, g->player.max_xp);
+    printf(C_PURPLE"    [%d]EXP: [%d/%d]"C_RESET"\n\n",  g->player.level,g->player.xp, g->player.max_xp);
 
     // print 4 moves
     printf("[1]"C_RED" ATK  [%d]\t\t"  C_RESET, g->player.strength);
@@ -218,6 +247,37 @@ void Screen_Render_Win(Game *g)
     system("cls");
     printf("You Win!\n");
     printf("TODO: Make this screen better");
+    // add stats
+}
+
+void Screen_Render_Lose(Game *g)
+{
+    system("cls");
+
+    printf(" "        "______________________________________________________________________________________________________________________ \n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_RED   "                                               Y O U   H A V E   F A L L E N                                          "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_CYAN  "                              The road ends here traveller. . .                                                       "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_RED   "                              Enemies Slain: %03d                                                                      "C_RESET"#\n", g->stats.enemies_slain);
+    printf("#"C_RED   "                              DMG done:      %05d                                                                    "C_RESET"#\n", g->stats.dmg_done);
+    printf("#"C_RED   "                              DMG taken:     %05d                                                                    "C_RESET"#\n", g->stats.dmg_taken);
+    printf("#"C_YELLOW"                              Gold Spent:    %03d/%03d                                                                  "C_RESET"#\n", g->stats.gold_spent, g->stats.gold_gathered);
+    printf("#"C_GREEN "                              HP healed      %05d                                                                    "C_RESET"#\n", g->stats.hp_healed);
+    printf("#"        "                              Floor:         %02d/10                                                                    "C_RESET"#\n", g->floor);
+    printf("#"        "                              Turns taken:   %05d                                                                    "C_RESET"#\n", g->stats.turns_taken);
+    printf("#"        "                              Steps:         %05d                                                                    "C_RESET"#\n", g->stats.steps);
+    printf("#"        "                              Rooms entered: %03d                                                                      "C_RESET"#\n", g->stats.rooms_entered);
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_CYAN  "                              [SPACE] Try again . . .                                                                 "C_RESET"#\n");
+    printf("#"C_CYAN  "                              [ ESC ] Turn away. . .                                                                  "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "______________________________________________________________________________________________________________________"C_RESET"#\n");
+    // add stats
 }
 
 void Screen_Render(Game *g)
@@ -238,6 +298,10 @@ void Screen_Render(Game *g)
 
         case GS_WIN:
             Screen_Render_Win(g);
+            break;
+
+        case GS_LOSE:
+            Screen_Render_Lose(g);
             break;
     }
 }
