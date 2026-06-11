@@ -53,10 +53,10 @@ void Gamestate_Map(Game *g, char input)
         case KEY_ESC: // QUIT TO MAIN MENU
             Gamestate_Change(g, GS_MAIN_MENU);
             break;
-        case 'p':
-        case 'P':
-            Game_Increase_Floor(g);
-            break;
+        //case 'p':
+        //case 'P':
+            //Game_Increase_Floor(g);
+            //break;
         default:
             if (input != 0)
                 Msg_Add(&g->msglog, "Command not recognized.");
@@ -112,44 +112,51 @@ void Gamestate_Display_Next_Turn(Game *g, int type)
 }
 
 void Gamestate_Display_Current_Turn(Game *g, int type)
+//adds a msg about what the enemy just did
 {
+    if(g->current_enemy->name == NULL)
+    {
+        Msg_Add(&g->msglog, "ERROR: NULL ENEMY NAME\n");
+        return;
+    }
 
+    char msgbuffer[MSG_SIZE];
     switch(type)
     {
         case ATK:
-            sprintf(g->msg_current_turn, "Enemy "C_RED"ATTACKED"C_RESET" for [%d]\n", g->current_enemy->strength);
+            snprintf(msgbuffer, MSG_SIZE, C_GREEN"[%d] "C_RED"%s "C_RED"ATTACKED"C_RESET" for [%d]", g->current_enemy->num_turn, g->current_enemy->name, g->current_enemy->strength);
+            Msg_Add(&g->msglog, msgbuffer);
             break;
 
         case DEF:
-            sprintf(g->msg_current_turn, "Enemy "C_BLUE"DEFENDED"C_RESET" for [%d]\n", g->current_enemy->strength);
+            snprintf(msgbuffer, MSG_SIZE, C_GREEN"[%d] "C_RED"%s "C_BLUE"DEFENDED"C_RESET" for [%d]", g->current_enemy->num_turn, g->current_enemy->name,g->current_enemy->strength);
+            Msg_Add(&g->msglog, msgbuffer);
             break;
 
         case SCALE:
-            sprintf(g->msg_current_turn, "Enemy "C_GREEN"BUFFED"C_RESET" for [%d]\n", g->current_enemy->scale);
+            snprintf(msgbuffer, MSG_SIZE, C_GREEN"[%d] "C_RED"%s "C_GREEN"BUFFED"C_RESET" for [%d]", g->current_enemy->num_turn, g->current_enemy->name,g->current_enemy->strength);
+            Msg_Add(&g->msglog, msgbuffer);
             break;
 
         case 99: // init
-            if(g->current_enemy->name == NULL)
-                sprintf(g->msg_current_turn, "name error\n");
-            sprintf(g->msg_current_turn, "An enemy %s approaches. . .\n", g->current_enemy->name);
+            snprintf(msgbuffer, MSG_SIZE, C_RED"A %s approaches. . ."C_RESET, g->current_enemy->name);
+            Msg_Add(&g->msglog, msgbuffer);
             break;
 
         default:
-            sprintf(g->msg_current_turn, "Shut down your computer and lock the door. . .\n");
+            Msg_Add(&g->msglog, "Shut down your computer and lock the door. . .\n");
     }
 }
 
 void Gamestate_Enter_Combat(Game *g)
 {
     Gamestate_Display_Current_Turn(g, 99);
-    Gamestate_Display_Next_Turn(g, g->current_enemy->turn_pattern[g->current_enemy->current_turn+1]);
+    Gamestate_Display_Next_Turn(g, g->current_enemy->turn_pattern[g->current_enemy->current_turn]);
 }
 
 void Gamestate_Combat(Game *g, char input)
 {
     char msgbuffer[MSG_SIZE];
-
-    system("cls");
 
     //printf("DEBUG: TURN %d\n", g->current_enemy->current_turn);
     //printf("DEBUG: ENEMY DOING: %d\n", g->current_enemy->turn_pattern[g->current_enemy->current_turn]);
@@ -165,24 +172,29 @@ void Gamestate_Combat(Game *g, char input)
         {
             snprintf(msgbuffer, MSG_SIZE, C_RED"ATK"C_RESET" %s FOR "C_RED"[%d]"C_RESET" DMG", g->current_enemy->name, g->player.strength);
             Msg_Add(&g->msglog, msgbuffer);
-            Game_Player_Attack(g);
+            Game_Player_Attack(g, g->player.strength);
             break;
         }
-        case '2':
+        case '2': // block
         {
             snprintf(msgbuffer, MSG_SIZE,C_BLUE"DEFENDED"C_RESET" for "C_BLUE"[%d]"C_RESET, g->player.strength);
             Msg_Add(&g->msglog, msgbuffer);
             g->player.defense += g->player.strength;
             break;
         }
-        case '3':
+        case '3': // scale
         {
-            Msg_Add(&g->msglog, "Attack 3!");
+            snprintf(msgbuffer, MSG_SIZE,C_RED"SELF DMG"C_RESET" for "C_RED"[%d], "C_GREEN"SCALE"C_RESET"for "C_GREEN"[%d]"C_RESET, (g->player.strength/3) + g->floor*5, g->floor*2);
+            Msg_Add(&g->msglog, msgbuffer);
+            g->player.health -= g->floor*5;
+            g->player.strength += g->floor*2;
             break;
         }
-        case '4':
+        case '4': // heal
         {
-            Msg_Add(&g->msglog, "Attack 4!");
+            snprintf(msgbuffer, MSG_SIZE,C_GREEN"HEALED"C_RESET" for "C_GREEN"[%d]"C_RESET, g->player.strength/5);
+            Msg_Add(&g->msglog, msgbuffer);
+            Player_Gain_Health(&g->player, g->player.strength/5);
             break;
         }
         default:
@@ -196,14 +208,6 @@ void Gamestate_Combat(Game *g, char input)
 
     if (!valid_turn)
         return;
-
-    // Say what enemy is going to do next turn
-    if (g->current_enemy->current_turn < PATTERN_SIZE-1)
-        Gamestate_Display_Next_Turn(g, g->current_enemy->turn_pattern[next_turn]);
-    else
-        Gamestate_Display_Next_Turn(g, g->current_enemy->turn_pattern[0]);
-
-    Gamestate_Display_Current_Turn(g, g->current_enemy->turn_pattern[cur_turn]);
     
     // Check for enemy death
     if (g->current_enemy->health <= 0)
@@ -223,8 +227,8 @@ void Gamestate_Combat(Game *g, char input)
         return;
     }
 
-    // reset enemy block
-    g->current_enemy->defense = 0;
+    // 2 enemy block 
+    g->current_enemy->defense = g->current_enemy->defense/2;
 
     // Enemies turn
     switch(g->current_enemy->turn_pattern[g->current_enemy->current_turn])
@@ -242,6 +246,10 @@ void Gamestate_Combat(Game *g, char input)
             break;
     }
 
+    // Say what enemy is going to do next turn
+    Gamestate_Display_Next_Turn(g, g->current_enemy->turn_pattern[next_turn]);
+    Gamestate_Display_Current_Turn(g, g->current_enemy->turn_pattern[cur_turn]);
+
     // turn pattern 
     if (g->current_enemy->current_turn < PATTERN_SIZE-1)
         g->current_enemy->current_turn++;
@@ -258,11 +266,25 @@ void Gamestate_Combat(Game *g, char input)
     }
 
     g->stats.turns_taken++;
+
+    // half player's block
+    g->player.defense = g->player.defense/2;
 }
 
 
-void Gamestate_Win(Game *g)
+void Gamestate_Win(Game *g, int input)
 {
+    switch(input)
+    {
+        case ' ':
+            Game_Init(g);
+            Gamestate_Change(g, GS_MAIN_MENU);
+            break;
+        case KEY_ESC:
+            exit(0);
+            break;
+    }
+
     return;
 }
 

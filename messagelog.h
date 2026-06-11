@@ -1,7 +1,9 @@
 #ifndef MESSAGELOG_H
 #define MESSAGELOG_H
 
-#define MSG_COUNT 3
+#define MSG_COUNT 5
+#define MSG_COUNT_COMBAT 5
+#define MSG_COUNT_MAP 3
 #define MSG_SIZE 256
 
 typedef struct

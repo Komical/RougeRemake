@@ -3,10 +3,23 @@
 
 #define PATTERN_SIZE 8
 
-// add enemy types
-#define ENEMY_WIZARD 1
-#define ENEMY_SPIDER 2
-#define ENEMY_SKULL  3
+// enemy types
+typedef enum
+{
+    // Floor 1 - 3
+    ENEMY_SPIDER,
+    ENEMY_SKULL,
+    ENEMY_GOBLIN,
+    // floor 4 - 6
+    ENEMY_WOLF,
+    ENEMY_KNIGHT,
+    ENEMY_TANKER,
+    // floor 7 - 10
+    ENEMY_ASSASSIN,
+    ENEMY_PALADIN,
+    ENEMY_WIZARD
+    
+}EnemyType;
 
 typedef enum
 {
@@ -41,7 +54,7 @@ typedef struct
     int num_turn;
 } Enemy;
 
-Enemy Enemy_Spawn(int x, int y, int type);
+Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type);
 void Enemy_Death(Enemy *e);
 void Enemy_Place(Enemy *e, int x, int y);
 void Enemy_Move(Enemy *e, int dx, int dy);

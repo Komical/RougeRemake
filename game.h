@@ -39,13 +39,13 @@ typedef struct
     Player player;
 
     Enemy enemies[MAX_ENEMIES];
+    int is_enemy[MAP_HEIGHT/ROOM_HEIGHT][MAP_WIDTH/ROOM_WIDTH];
     int enemy_count;
     Enemy *current_enemy;
 
     Map map;
     int  floor;
     
-    char msg_current_turn[MSG_SIZE];
     char msg_next_turn[MSG_SIZE];
 
     GameStats stats;
@@ -64,6 +64,6 @@ void Game_Wipe_Enemies(Game *g);
 void Game_Spawn_Enemies(Game *g);
 
 void Game_Enemy_Attack(Game *g);
-void Game_Player_Attack(Game *g);
+void Game_Player_Attack(Game *g, int strength);
 
 #endif

@@ -20,18 +20,44 @@ const char SPRITE_MAIN_MENU_ALT[] = {
     #embed "art_main_menu_alt.txt"
     ,0};
 
-//ENEMY SPRITES
+//ENEMY SPRITES 1-3
 const char SPRITE_SPIDER[] = {
-    #embed "art_spider.txt"
+    #embed "enemies/art_spider.txt"
     ,0};
 
 const char SPRITE_SKULL[] = {
-#embed "art_skull.txt"
-,0};
+    #embed "enemies/art_skull.txt"
+    ,0};
+
+const char SPRITE_GOBLIN[] = {
+    #embed "enemies/art_goblin.txt"
+    ,0};
+
+//ENEMY SPRITES 4-6
+const char SPRITE_WOLF[] = {
+    #embed "enemies/art_wolf.txt"
+    ,0};
+    
+const char SPRITE_KNIGHT[] = {
+    #embed "enemies/art_knight.txt"
+    ,0};
+
+const char SPRITE_TANKER[] = {
+    #embed "enemies/art_tanker.txt"
+    ,0};
+
+//ENEMY SPRITES 6-10
+const char SPRITE_ASSASSIN[] = {
+    #embed "enemies/art_assassin.txt"
+    ,0};
+
+const char SPRITE_PALADIN[] = {
+    #embed "enemies/art_paladin.txt"
+    ,0};
 
 const char SPRITE_WIZARD[] = {
-#embed "art_wizard.txt"
-,0};
+    #embed "enemies/art_wizard.txt"
+    ,0};
 
 void Screen_Render_Map(Game *g)
 {
@@ -44,7 +70,7 @@ void Screen_Render_Map(Game *g)
     printf(CURSOR_HOME);
 
     // MSG 
-    for (int i = 0; i < MSG_COUNT; i++)
+    for (int i = 0; i < MSG_COUNT_MAP; i++)
     {
         printf(CURSOR_CLEAR_LINE);
         const char *msg = Msg_Get(&g->msglog, i);
@@ -165,11 +191,14 @@ void Screen_Render_Main_Menu(Game *g)
     // didnt feel like making a centering function. . .
     printf(C_HYELLOW"                                                     [SPACE] START\n"C_RESET);
     printf(C_HYELLOW"                                                     [ ESC ] QUIT\n" C_RESET);
+    printf("\n");
+    printf(C_CYAN   "                                                 HandCraftGames [2026]\n" C_RESET);
     return;
 }
 
 void Screen_Render_Combat(Game *g)
 {
+    system("cls");
     char msgbuffer[MSG_SIZE];
     int screen_width = 80;
     int screen_height = 20;
@@ -178,7 +207,7 @@ void Screen_Render_Combat(Game *g)
     //Enemy portrait
 
     // MSG 
-    for (int i = 0; i < MSG_COUNT; i++)
+    for (int i = 0; i < MSG_COUNT_COMBAT; i++)
     {
         printf(CURSOR_CLEAR_LINE);
         const char *msg = Msg_Get(&g->msglog, i);
@@ -193,10 +222,6 @@ void Screen_Render_Combat(Game *g)
 
     switch(e->type)
     {
-        case ENEMY_WIZARD:
-            printf(SPRITE_WIZARD);
-            break;
-
         case ENEMY_SPIDER:
             printf(SPRITE_SPIDER);
             break;
@@ -204,11 +229,40 @@ void Screen_Render_Combat(Game *g)
         case ENEMY_SKULL:
             printf(SPRITE_SKULL);
             break;
+
+        case ENEMY_GOBLIN:
+            printf(SPRITE_GOBLIN);
+            break;
+
+
+        case ENEMY_WOLF:
+            printf(SPRITE_WOLF);
+            break;
+
+        case ENEMY_KNIGHT:
+            printf(SPRITE_KNIGHT);
+            break;
+
+        case ENEMY_TANKER:
+            printf(SPRITE_TANKER);
+            break;
+            
+
+        case ENEMY_ASSASSIN:
+            printf(SPRITE_ASSASSIN);
+            break;
+            
+        case ENEMY_PALADIN:
+            printf(SPRITE_PALADIN);
+            break;        
+
+        case ENEMY_WIZARD:
+            printf(SPRITE_WIZARD);
+            break;
     }
 
     printf("\n");
 
-    printf(g->msg_current_turn);
     printf(g->msg_next_turn);
 
     // print enemy stats: health, current turn, maybe have it in red or a diff color
@@ -236,18 +290,39 @@ void Screen_Render_Combat(Game *g)
     printf(C_PURPLE"    [%d]EXP: [%d/%d]"C_RESET"\n\n",  g->player.level,g->player.xp, g->player.max_xp);
 
     // print 4 moves
-    printf("[1]"C_RED" ATK  [%d]\t\t"  C_RESET, g->player.strength);
-    printf("[2]"C_CYAN" DEF  [%d]\n"    C_RESET, g->player.strength);
-    printf("[3] MOVE [3]\t\t");
-    printf("[4] MOVE [4]\n");
+    printf("[1]"C_RED" ATK [%d]\t\t\t"  C_RESET, g->player.strength);
+    printf("[2]"C_CYAN" DEF [%d]\n"    C_RESET, g->player.strength);
+    printf("[3]"C_RED" SELF DMG [%d]"C_GREEN" SCALE[%d]\t"C_RESET, (g->player.strength/3) + g->floor*5, g->floor*2);
+    printf("[4]"C_GREEN" HEAL [%d]\n"C_RESET, g->player.strength/5);
 }
 
 void Screen_Render_Win(Game *g)
 {
     system("cls");
-    printf("You Win!\n");
-    printf("TODO: Make this screen better");
-    // add stats
+
+        printf(" "        "______________________________________________________________________________________________________________________ \n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_GREEN "                                          Y O U   A R E  V I C T O R I O U S                                          "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_CYAN  "                              The dungeon is vanquished. . .                                                          "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_RED   "                              Enemies Slain: %03d                                                                      "C_RESET"#\n", g->stats.enemies_slain);
+    printf("#"C_RED   "                              DMG done:      %05d                                                                    "C_RESET"#\n", g->stats.dmg_done);
+    printf("#"C_RED   "                              DMG taken:     %05d                                                                    "C_RESET"#\n", g->stats.dmg_taken);
+    printf("#"C_YELLOW"                              Gold Spent:    %03d/%03d                                                                  "C_RESET"#\n", g->stats.gold_spent, g->stats.gold_gathered);
+    printf("#"C_GREEN "                              HP healed      %05d                                                                    "C_RESET"#\n", g->stats.hp_healed);
+    printf("#"        "                              Floor:         %02d/10                                                                    "C_RESET"#\n", g->floor-1);
+    printf("#"        "                              Turns taken:   %05d                                                                    "C_RESET"#\n", g->stats.turns_taken);
+    printf("#"        "                              Steps:         %05d                                                                    "C_RESET"#\n", g->stats.steps);
+    printf("#"        "                              Rooms entered: %03d                                                                      "C_RESET"#\n", g->stats.rooms_entered);
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"C_CYAN  "                              [SPACE] Conquer another                                                                 "C_RESET"#\n");
+    printf("#"C_CYAN  "                              [ ESC ] End on a good note. . .                                                         "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "                                                                                                                      "C_RESET"#\n");
+    printf("#"        "______________________________________________________________________________________________________________________"C_RESET"#\n");
 }
 
 void Screen_Render_Lose(Game *g)

@@ -23,8 +23,12 @@ void Game_Increase_Floor(Game *g)
 
     Map_Generate(&g->map);
     Game_Spawn_Items(g);
+
+    Game_Wipe_Enemies(g);
     Game_Spawn_Enemies(g);
+
     Player_Place(&g->player, 1, 1);
+
     snprintf(msgbuffer, MSG_SIZE, "%d left to go . . .", rem_floor);
     Msg_Add(&g->msglog, msgbuffer);
 }
@@ -52,7 +56,7 @@ void Game_Pickup_Coin(Game *g, int x, int y)
 void Game_Pickup_Health(Game *g, int x, int y)
 {
     char msgbuffer[MSG_SIZE];
-    int heal_val = 25;
+    int heal_val = 5 + (g->floor * 5);
 
     if (g->map.mapData[y][x] != HEALTH)
         return;
@@ -79,17 +83,27 @@ void Game_Interact_Merchant(Game *g, int x, int y)
 
     if (g->map.mapData[y][x] != MERCHANT)
         return;
-    if (g->player.gold <= COIN_INCREMENT)
+    if (g->player.gold < COIN_INCREMENT)
     {
         Msg_Add(&g->msglog, C_BLUE"Merchant: Come back when you have some coin, traveller. . ."C_RESET);
         return;
     }
 
-    str_gain = g->player.gold / COIN_INCREMENT;
-    g->player.gold = g->player.gold % COIN_INCREMENT;
+    //calculations
+    gold_spent = (g->player.gold/COIN_INCREMENT) * COIN_INCREMENT;
+
+    int chunks = gold_spent/10;
+    str_gain = chunks * 3 - 3;
+
+    g->player.gold -= gold_spent;
     g->player.strength += str_gain;
 
-    gold_spent = prev_gold - g->player.gold;
+    if(str_gain == 0)
+    {
+        Msg_Add(&g->msglog, C_BLUE"Merchant: Come back with some real coin next time. . ."C_RESET);
+        Msg_Add(&g->msglog, C_BLUE"Merchant: Only 10 gold? Thanks for the donation. . ."C_RESET);
+        return;
+    }
 
     Msg_Add(&g->msglog, C_BLUE"Merchant: Pleasure doing business with you. . ."C_RESET);
 
@@ -230,8 +244,11 @@ void Game_Spawn_Enemies(Game *g)
     int start_x      = g->map.start_x;
     int end_y        = g->map.end_y; // end room
     int end_x        = g->map.end_x;
+    int floor_min_enemies[10] = {1, 2, 3, 3, 4, 4, 4, 5, 5, 5};
+    int floor_max_enemies[10] = {1, 2, 4, 4, 5, 5, 6, 6, 7, 7};
 
-    do_spawn_enemy = 1;
+
+    // do_spawn_enemy = 1;
 
     for (int ry = 0; ry < rooms_height; ry++)
     {
@@ -244,24 +261,42 @@ void Game_Spawn_Enemies(Game *g)
 
             // if there isnt a room, dont spawn enemy
             if(!g->map.rooms[ry][rx])
-            continue;
-
+                continue;
             // random chance to spawn or not
-            //do_spawn_enemy = rand() % 2;
-            //if(do_spawn_enemy == 0)
-                //continue;
+            do_spawn_enemy = rand() % 2;
+            if(do_spawn_enemy == 0)
+                continue;
+            // if max enemies, dont spawn anymore
+            if (g->enemy_count >= floor_max_enemies[g->floor])
+                continue;
 
-            // Random X
+            // Random X offset
             int random_offset = -2 + rand() % 5;
             int enemy_x = ((rx*ROOM_WIDTH)  + ROOM_WIDTH / 2) + random_offset;
 
-            // Random Y
+            // Random Y offset
             random_offset = -2 + rand() % 5;
             int enemy_y = ((ry*ROOM_HEIGHT) + ROOM_HEIGHT / 2) + random_offset;
 
-            int enemy_type = 1 + rand() % 3;
+            // get type
+            EnemyType enemy_type;
 
-            Enemy e = Enemy_Spawn(enemy_x, enemy_y, enemy_type);
+            if (g->floor <= 3)
+            {
+                enemy_type = rand() % 3;
+            }
+            else if (g->floor <= 6)
+            {
+                enemy_type = ENEMY_WOLF + rand() % 3;
+            }
+            else
+            {
+                enemy_type = ENEMY_ASSASSIN + rand() % 3;
+            }
+
+            // spawn enemy
+            Enemy e = Enemy_Spawn(enemy_x, enemy_y, g->floor, enemy_type);
+            
             g->enemies[g->enemy_count] = e;
             g->enemy_count++;
         }
@@ -270,12 +305,15 @@ void Game_Spawn_Enemies(Game *g)
 
 void Game_Enemy_Attack(Game *g)
 {
+    char msgbuffer[MSG_SIZE];
+
     int dmg_taken = g->current_enemy->strength;
 
     if (g->player.defense >= dmg_taken)
     {
         g->player.defense -= dmg_taken;
         dmg_taken = 0;
+        return;
     }
     else
     {
@@ -285,11 +323,14 @@ void Game_Enemy_Attack(Game *g)
 
     g->player.health -= dmg_taken;
     g->stats.dmg_taken += dmg_taken;
+
+    snprintf(msgbuffer, MSG_SIZE, "Player took %d "C_RED"DMG"C_RESET, dmg_taken);
+    Msg_Add(&g->msglog, msgbuffer);
 }
 
-void Game_Player_Attack(Game *g)
+void Game_Player_Attack(Game *g, int strength)
 {
-    int dmg_taken = g->player.strength;
+    int dmg_taken = strength;
 
     if (g->current_enemy->defense >= dmg_taken)
     {

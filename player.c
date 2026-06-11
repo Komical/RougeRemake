@@ -11,7 +11,7 @@ Player Player_Init()
 
     p.strength = 5;
 
-    p.health = 25;
+    p.health = 50;
     p.max_health = 100;
 
     p.defense = 0;
