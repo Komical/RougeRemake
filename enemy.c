@@ -4,12 +4,12 @@
 
 // Floor 1 - 3
 const int pattern_spider[8] = {ATK, ATK, ATK, DEF, ATK, ATK, ATK, SCALE};
-const int pattern_skull[8]  = {DEF, ATK, SCALE, DEF, ATK, SCALE, ATK, SCALE};
+const int pattern_skull[8]  = {DEF, ATK, SCALE, DEF, ATK, SCALE, ATK, DEF};
 const int pattern_goblin[8] = {SCALE, ATK, SCALE, ATK, SCALE, ATK, SCALE, DEF};
 // floor 4 - 6
 const int pattern_wolf[8]   = {ATK, ATK, DEF, ATK, ATK, ATK, DEF, SCALE};
-const int pattern_knight[8] = {ATK, DEF, SCALE, DEF, SCALE, ATK, DEF, SCALE};
-const int pattern_tanker[8] = {SCALE, SCALE, SCALE, SCALE, SCALE, SCALE, DEF, ATK};
+const int pattern_knight[8] = {ATK, ATK, SCALE, DEF, DEF, ATK, DEF, SCALE};
+const int pattern_tanker[8] = {SCALE, SCALE, SCALE, SCALE, SCALE, DEF, DEF, ATK};
 // floor 7 - 10
 const int pattern_assassin[8] = {ATK, ATK, DEF, ATK, ATK, ATK, DEF, SCALE};
 const int pattern_paladin[8]  = {SCALE, SCALE, DEF, ATK, SCALE, SCALE, DEF, ATK};
@@ -33,10 +33,10 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
             e.type = ENEMY_SPIDER;
             e.symbol = 'S';
 
-            e.health = 15 + (15 * floor);
-            e.max_health = 15 + (20 * floor);
+            e.health = 15 + (25 * floor);
+            e.max_health = e.health;
             e.strength = 10 + (5 * floor);
-            e.scale = 1 * floor;
+            e.scale = 5 + floor * 2;
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -50,10 +50,10 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
             e.type = ENEMY_SKULL;
             e.symbol = 'I'; 
 
-            e.health = 30 + (20 * floor);
+            e.health = 30 + (30 * floor);
             e.max_health = e.health;
             e.strength = 5 + (3 * floor);
-            e.scale = 3 + (3 * floor);
+            e.scale = 2 + (2 * floor);
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -63,14 +63,14 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
             break;
             
         case ENEMY_GOBLIN: // charge up atks like wizard
-            strcpy(e.name, "GOBLIN");
+            strcpy(e.name, "GOBLINO");
             e.type = ENEMY_GOBLIN;
             e.symbol = 'G'; 
 
-            e.health = 50 + (40 * floor);
-            e.max_health = 50 + (40 * floor);
-            e.strength = 0 + (5 * floor);
-            e.scale = 1 + (2 * floor);
+            e.health = 50 + (30 * floor);
+            e.max_health = e.health;
+            e.strength = 0 + floor;
+            e.scale = 2 + floor;
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -79,16 +79,16 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
 
             break;
 
-        // floor 4 - 6
+        // floor 4 - 6 // player 200 hp 50 str
         case ENEMY_WOLF: // frontloader, like spider
             strcpy(e.name, "WOLF");
             e.type = ENEMY_WOLF;
             e.symbol = 'w'; 
 
-            e.health = 1;
-            e.max_health = 1;
-            e.strength = 1;
-            e.scale = 1;
+            e.health = 250 + ((floor - 3) * 50);
+            e.max_health = e.health;
+            e.strength = 50 + ((floor - 3) * 25);
+            e.scale = 15 + ((floor - 3) * 10);
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -101,10 +101,10 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
             e.type = ENEMY_KNIGHT;
             e.symbol = 'K'; 
 
-            e.health = 1;
-            e.max_health = 1;
-            e.strength = 1;
-            e.scale = 1;
+            e.health = 300 + ((floor - 3) * 50);
+            e.max_health = e.health;
+            e.strength = 25 + ((floor - 3) * 20);
+            e.scale = 10 + ((floor - 3) * 10);
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -115,12 +115,12 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
         case ENEMY_TANKER: // very high health, alot of buff, big atk turn 8
             strcpy(e.name, "TANKER");
             e.type = ENEMY_TANKER;
-            e.symbol = 'T'; 
+            e.symbol = 'T';
 
-            e.health = 1;
-            e.max_health = 1;
-            e.strength = 1;
-            e.scale = 1;
+            e.health = 525 + ((floor - 3) * 125);
+            e.max_health = e.health;
+            e.strength = 0;
+            e.scale = 50 + ((floor - 3) * 30);
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -129,16 +129,16 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
 
             break;
 
-        // floor 7 - 10
+        // floor 7 - 10 - keep in mind, player str = 200, 450 hp
         case ENEMY_ASSASSIN: // front loader
             strcpy(e.name, "ASSASSIN");
             e.type = ENEMY_ASSASSIN;
             e.symbol = 'A'; 
 
-            e.health = 1;
-            e.max_health = 1;
-            e.strength = 1;
-            e.scale = 1;
+            e.health = 750 + ((floor - 6) * 150);
+            e.max_health = e.health;
+            e.strength = 150 + ((floor - 6) * 50);
+            e.scale = 50 + ((floor - 6) * 25);
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -151,10 +151,10 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
             e.type = ENEMY_PALADIN;
             e.symbol = 'P'; 
 
-            e.health = 1;
-            e.max_health = 1;
-            e.strength = 1;
-            e.scale = 1;
+            e.health = 1450 + ((floor - 6) * 300);
+            e.max_health = e.health;
+            e.strength = 100 + ((floor - 6) * 50);
+            e.scale = 75 + ((floor - 6) * 25);
 
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -167,10 +167,10 @@ Enemy Enemy_Spawn(int x, int y, int floor, EnemyType type)
             e.type = ENEMY_WIZARD;      
             e.symbol = 'W';
 
-            e.health = 25 + (25 * floor);
-            e.max_health = 25 + (25 * floor);
-            e.strength = 5 + (4 * floor);
-            e.scale = 5 + (8 * floor);
+            e.health = 750 + ((floor - 6) * 250);
+            e.max_health = e.health;
+            e.strength = 25 + ((floor - 6) * 25);
+            e.scale = 150 + ((floor - 6) * 50);
             
             for(int i = 0; i <= PATTERN_SIZE-1; i++)
             {
@@ -214,3 +214,9 @@ void Enemy_Invalid_Move(Enemy *e)
     e->x = e->prev_x;
     e->y = e->prev_y;
 }
+
+void Enemy_Impatient(Enemy *e)
+// prevents inf scaling
+{
+    e->strength *= 2;
+} 

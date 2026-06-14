@@ -206,15 +206,6 @@ void Screen_Render_Combat(Game *g)
 
     //Enemy portrait
 
-    // MSG 
-    for (int i = 0; i < MSG_COUNT_COMBAT; i++)
-    {
-        printf(CURSOR_CLEAR_LINE);
-        const char *msg = Msg_Get(&g->msglog, i);
-        printf("[%d]: %s\n", i+1, msg);
-    }
-    printf("\n");
-
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
 
@@ -263,8 +254,6 @@ void Screen_Render_Combat(Game *g)
 
     printf("\n");
 
-    printf(g->msg_next_turn);
-
     // print enemy stats: health, current turn, maybe have it in red or a diff color
     printf(C_RED     "ENEMY: "C_RESET                                        );
     printf(C_BLUE    "STRENGTH: [%d]  "C_RESET   , e->strength               );
@@ -274,11 +263,19 @@ void Screen_Render_Combat(Game *g)
     for(int i = 0; i < screen_width; i++)
         printf(BG_WHITE" "C_RESET);
 
+    printf("\n\n");
+
+    printf(g->msg_next_turn);
+
     printf("\n");
 
-    // player msg set we need to print the turn number somewhere idk
-    //snprintf(msgbuffer, MSG_SIZE, "PLAYER "C_GREEN"[%d]"C_RESET": %s", e->num_turn, g->msglog);
-    //Msg_Add(&g->msglog, msgbuffer);
+    // MSG 
+    for (int i = 0; i < MSG_COUNT_COMBAT; i++)
+    {
+        printf(CURSOR_CLEAR_LINE);
+        const char *msg = Msg_Get(&g->msglog, i);
+        printf("[%d]: %s\n", i+1, msg);
+    }
 
     // player UI
     printf("\n");

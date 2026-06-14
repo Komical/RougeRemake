@@ -1,3 +1,5 @@
+// Generates the map for the floor
+
 #include <stdio.h>
 #include <stdlib.h>
 

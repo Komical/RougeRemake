@@ -53,6 +53,9 @@ int main(void)
     GetTerminalSize(&w, &h);
     Screen_Size_Warning(&w, &h);
 
+    //g.player.strength = 30;
+    //Player_Level_Up(&g.player);
+
     // Game Loop
     while (1)
     {

@@ -59,20 +59,9 @@ What needs to be done:
         random events
         move generation
         on certain turns, enemies say a voiceline in msgs
+        playermodel
 
-playtest notes
-    early game too hard
-    late game too easy (stacking block)
-    merchant fun
-    too many healing pots
-    block needs to either go away every turn or / 2 or 3
-
-    get gold for beating an enemy
-    less xp per level, logaritmic player scaling
-    wizard too hard ? scale too much ?
-    maybe late game enemy types
-
-add more enemies 
+x add more enemies 
     spider - good
     skull  - good
     goblin - early game, replace wizard - buff 3 times, atk, training dummy for wizard

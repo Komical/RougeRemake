@@ -2,6 +2,8 @@
 #include <stdlib.h> // exit
 #include <conio.h>  // polling
 #include <time.h>
+#include <math.h> // sqrt
+
 
 #include "gamestate.h"
 #include "messagelog.h"
@@ -53,9 +55,9 @@ void Gamestate_Map(Game *g, char input)
         case KEY_ESC: // QUIT TO MAIN MENU
             Gamestate_Change(g, GS_MAIN_MENU);
             break;
-        //case 'p':
-        //case 'P':
-            //Game_Increase_Floor(g);
+        case 'p':
+        case 'P':
+            Game_Increase_Floor(g);
             //break;
         default:
             if (input != 0)
@@ -92,6 +94,7 @@ void Gamestate_Main_Menu(Game *g, char input)
 void Gamestate_Display_Next_Turn(Game *g, int type)
 // helper for State_Combat
 {
+    // add if getting impatient into display next turn
     switch(type)
     {
         case ATK:
@@ -134,7 +137,7 @@ void Gamestate_Display_Current_Turn(Game *g, int type)
             break;
 
         case SCALE:
-            snprintf(msgbuffer, MSG_SIZE, C_GREEN"[%d] "C_RED"%s "C_GREEN"BUFFED"C_RESET" for [%d]", g->current_enemy->num_turn, g->current_enemy->name,g->current_enemy->strength);
+            snprintf(msgbuffer, MSG_SIZE, C_GREEN"[%d] "C_RED"%s "C_GREEN"BUFFED"C_RESET" to [%d]", g->current_enemy->num_turn, g->current_enemy->name,g->current_enemy->strength);
             Msg_Add(&g->msglog, msgbuffer);
             break;
 
@@ -186,7 +189,7 @@ void Gamestate_Combat(Game *g, char input)
         {
             snprintf(msgbuffer, MSG_SIZE,C_RED"SELF DMG"C_RESET" for "C_RED"[%d], "C_GREEN"SCALE"C_RESET"for "C_GREEN"[%d]"C_RESET, (g->player.strength/3) + g->floor*5, g->floor*2);
             Msg_Add(&g->msglog, msgbuffer);
-            g->player.health -= g->floor*5;
+            g->player.health -= (g->player.strength/3) + g->floor*5;
             g->player.strength += g->floor*2;
             break;
         }
@@ -195,6 +198,7 @@ void Gamestate_Combat(Game *g, char input)
             snprintf(msgbuffer, MSG_SIZE,C_GREEN"HEALED"C_RESET" for "C_GREEN"[%d]"C_RESET, g->player.strength/5);
             Msg_Add(&g->msglog, msgbuffer);
             Player_Gain_Health(&g->player, g->player.strength/5);
+            g->stats.hp_healed += (int)(sqrt(g->player.strength) * 2);
             break;
         }
         default:
@@ -244,6 +248,14 @@ void Gamestate_Combat(Game *g, char input)
         case SCALE:
             g->current_enemy->strength += g->current_enemy->scale;
             break;
+    }
+
+    // double str if % 24 num_turn
+    if (( g->current_enemy->num_turn % 16) == 0 && g->current_enemy->num_turn != 0)
+    {
+        snprintf(msgbuffer, MSG_SIZE, "Be careful..."C_RED" %s is getting impatient. "C_BLUE"[*2 STR]"C_RESET, g->current_enemy->name);
+        Msg_Add(&g->msglog, msgbuffer);
+        Enemy_Impatient(g->current_enemy);
     }
 
     // Say what enemy is going to do next turn
