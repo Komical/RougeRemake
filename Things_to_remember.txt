@@ -60,6 +60,7 @@ What needs to be done:
         move generation
         on certain turns, enemies say a voiceline in msgs
         playermodel
+        final boss
 
 x add more enemies 
     spider - good

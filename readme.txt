@@ -8,6 +8,7 @@ Things on the map:
 +  = health
 ^  = next floor
 RED  = enemy
+M  = Merchant
 *  = coin
 ---------
 
